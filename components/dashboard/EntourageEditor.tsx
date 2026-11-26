@@ -1,13 +1,16 @@
 "use client";
 import type { Invite, InviteStatus, Wedding } from "@/lib/wedding";
-import { BEARER_TYPES, GROUPS, STATUS_LABEL, groupInvites, roleFor, statusOf, type Group, type Member } from "@/lib/entourage";
+import { BEARER_TYPES, GROUPS, STATUS_LABEL, groupInvites, roleFor, slotOf, statusOf, type Group, type Member } from "@/lib/entourage";
 import { Card, Grid } from "./fields";
 import { Icon } from "./icons";
 
-const CARDS: { title: string; groups: Group[] }[] = [
+// same sequence as the Entourage on the website
+const CARDS: { title: string; groups: Group[]; cols?: 2 | 3 }[] = [
+  { title: "Parents", groups: ["parentsGroom", "parentsBride"] },
   { title: "Principal sponsors", groups: ["ninongs", "ninangs"] },
-  { title: "Best man & maid of honor", groups: ["bestMan", "maidOfHonor"] },
-  { title: "Squads", groups: ["groomSquad", "brideSquad"] },
+  { title: "Secondary sponsors", groups: ["candleSponsors", "veilSponsors", "cordSponsors"], cols: 3 },
+  { title: "Best man & matron of honor", groups: ["bestMan", "maidOfHonor"] },
+  { title: "Groomsmen & bridesmaid", groups: ["groomSquad", "brideSquad"] },
   { title: "Bearers & flower girls", groups: ["bearers", "flowerGirls"] },
 ];
 
@@ -59,9 +62,11 @@ export default function EntourageEditor({ w, onChange }: { w: Wedding; onChange:
     return { key: g, label: meta.label, addLabel: meta.add, members: groups[g], bearers: g === "bearers",
       role: roleFor({ group: g, sub: g === "bearers" ? "Ring Bearer" : undefined }, w) };
   };
-  const custom = (w.customRoles ?? []).filter((c) => c.label.trim() || c.ask.trim());
-  const cards: { title: string; lists: List[] }[] = [
-    ...CARDS.map((c) => ({ title: c.title, lists: c.groups.map(builtIn) })),
+  // roles that are now built in (candle, veil, cord sponsors…) no longer need their own custom list
+  const nowBuiltIn = new Set<string>(["parentsGroom", "parentsBride", "candleSponsors", "veilSponsors", "cordSponsors"]);
+  const custom = (w.customRoles ?? []).filter((c) => (c.label.trim() || c.ask.trim()) && !nowBuiltIn.has(slotOf(c.ask || c.label)?.group ?? ""));
+  const cards: { title: string; lists: List[]; cols?: 2 | 3 }[] = [
+    ...CARDS.map((c) => ({ title: c.title, cols: c.cols, lists: c.groups.map(builtIn) })),
     ...(custom.length ? [{ title: "Your own roles", lists: custom.map((c) => {
       const label = c.label.trim() || c.ask.trim();
       return { key: `custom:${label}`, label, addLabel: `Add to ${label.toLowerCase()}`, members: groups.custom.filter((m) => m.sub === label), role: c.ask.trim() || label };
@@ -102,10 +107,10 @@ export default function EntourageEditor({ w, onChange }: { w: Wedding; onChange:
     <>
       {cards.map((card) => (
         <Card key={card.title} title={card.title}>
-          <Grid>{card.lists.map(renderList)}</Grid>
+          <Grid cols={card.cols ?? 2}>{card.lists.map(renderList)}</Grid>
         </Card>
       ))}
-      <p className="db-hint">Need another role, like Candle, Veil or Cord Sponsors? Add it under <b>Personal Invites → Roles</b>.</p>
+      <p className="db-hint">Need a role that isn’t listed here? Add it under <b>Personal Invites → Roles</b> — it appears after the Flower Girls.</p>
     </>
   );
 }

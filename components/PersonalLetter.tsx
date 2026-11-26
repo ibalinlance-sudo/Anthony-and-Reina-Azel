@@ -8,7 +8,9 @@ import LetterMessage from "./LetterMessage";
 
 type NoteKey = keyof Wedding["letter"]["notes"];
 const NOTE_FOR: Record<Group, NoteKey> = {
-  ninongs: "sponsors", ninangs: "sponsors", bestMan: "honor", maidOfHonor: "honor",
+  parentsGroom: "special", parentsBride: "special",
+  ninongs: "sponsors", ninangs: "sponsors", candleSponsors: "sponsors", veilSponsors: "sponsors", cordSponsors: "sponsors",
+  bestMan: "honor", maidOfHonor: "honor",
   groomSquad: "squad", brideSquad: "squad", bearers: "little", flowerGirls: "little", custom: "special",
 };
 

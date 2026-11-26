@@ -137,6 +137,8 @@ export const defaultWedding = {
   // Roles you add in the dashboard (Personal Invites → Roles), each with its own heading in the Entourage.
   // label = heading on the site, ask = the "Will you be …?" text. e.g. { label: "Candle Sponsors", ask: "our candle sponsor" }
   customRoles: [] as CustomRole[],
+  // the line under "The Entourage" heading: the two families' surnames
+  entourageFamilies: "Padre – Doce",
   // No names in the code: every invite (and so the whole Entourage) comes from the "Invites" tab
   // of the Google Sheet, loaded through the Apps Script web app (see lib/content.ts).
   invites: [] as Invite[],

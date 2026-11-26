@@ -4,16 +4,25 @@ import type { CustomRole, Invite, InviteStatus, Wedding } from "./wedding";
 // "Chan’s Best Man", "part of our bride’s squad", "our ring bearer"…) puts the person in a group.
 // The site shows only Approved people; the dashboard shows everyone with their status.
 
-export type Group = "ninongs" | "ninangs" | "bestMan" | "maidOfHonor" | "groomSquad" | "brideSquad" | "bearers" | "flowerGirls" | "custom";
-export type Slot = { group: Group; sub?: string }; // sub = bearer title ("Ring Bearer") or a custom role's label ("Candle Sponsors")
+export type Group =
+  | "parentsGroom" | "parentsBride" | "ninongs" | "ninangs" | "candleSponsors" | "veilSponsors" | "cordSponsors"
+  | "bestMan" | "maidOfHonor" | "groomSquad" | "brideSquad" | "bearers" | "flowerGirls" | "custom";
+export type Slot = { group: Group; sub?: string }; // sub = bearer title ("Ring Bearer") or a custom role's label
 
+// In the order of the printed entourage. (Keys kept from earlier versions so saved invites keep their place:
+// maidOfHonor = Matron of Honor, groomSquad = Groomsmen, brideSquad = Bridesmaid, ninongs/ninangs = Principal Sponsors.)
 export const GROUPS: { key: Group; label: string; add: string }[] = [
-  { key: "ninongs", label: "Ninong", add: "Add ninong" },
-  { key: "ninangs", label: "Ninang", add: "Add ninang" },
+  { key: "parentsGroom", label: "Parents of the Groom", add: "Add parent of the groom" },
+  { key: "parentsBride", label: "Parents of the Bride", add: "Add parent of the bride" },
+  { key: "ninongs", label: "Principal Sponsors · Ninong", add: "Add ninong" },
+  { key: "ninangs", label: "Principal Sponsors · Ninang", add: "Add ninang" },
+  { key: "candleSponsors", label: "Candle Sponsors", add: "Add candle sponsor" },
+  { key: "veilSponsors", label: "Veil Sponsors", add: "Add veil sponsor" },
+  { key: "cordSponsors", label: "Cord Sponsors", add: "Add cord sponsor" },
   { key: "bestMan", label: "Best Man", add: "Add best man" },
-  { key: "maidOfHonor", label: "Maid of Honor", add: "Add maid of honor" },
-  { key: "groomSquad", label: "Groom's Squad", add: "Add to groom's squad" },
-  { key: "brideSquad", label: "Bride's Squad", add: "Add to bride's squad" },
+  { key: "maidOfHonor", label: "Matron of Honor", add: "Add matron of honor" },
+  { key: "groomSquad", label: "Groomsmen", add: "Add groomsman" },
+  { key: "brideSquad", label: "Bridesmaid", add: "Add bridesmaid" },
   { key: "bearers", label: "Bearers", add: "Add bearer" },
   { key: "flowerGirls", label: "Flower Girls", add: "Add flower girl" },
   { key: "custom", label: "Other roles", add: "Add person" },
@@ -40,15 +49,22 @@ export function customRoleOf(role: string, custom: CustomRole[] = []): CustomRol
   return custom.find((c) => { const a = roleCore(c.ask), l = roleCore(c.label); return (!!a && r === a) || (!!l && r === l); });
 }
 
-/** Which entourage group an invite's role points to, or null for a guest-only invite. Custom roles win over the built-in ones. */
+/** Which entourage group an invite's role points to, or null for a guest-only invite. */
 export function slotOf(role: string, custom: CustomRole[] = []): Slot | null {
+  const r = (role || "").toLowerCase().replace(/[’']/g, "'");
+  // parents and the three secondary sponsors are built in now (they win over an older custom role of the same name)
+  if (/parent|father|mother/.test(r) && /groom/.test(r)) return { group: "parentsGroom" };
+  if (/parent|father|mother/.test(r) && /bride/.test(r)) return { group: "parentsBride" };
+  if (/candle/.test(r)) return { group: "candleSponsors" };
+  if (/veil/.test(r)) return { group: "veilSponsors" };
+  if (/\bcord\b/.test(r)) return { group: "cordSponsors" };
   const c = customRoleOf(role, custom);
   if (c) return { group: "custom", sub: c.label.trim() || c.ask.trim() };
-  const r = (role || "").toLowerCase().replace(/[’']/g, "'");
   if (/best\s*man/.test(r)) return { group: "bestMan" };
   if (/(maid|matron) of honou?r/.test(r)) return { group: "maidOfHonor" };
-  if (/ninong|godfather/.test(r)) return { group: "ninongs" };
   if (/ninang|godmother/.test(r)) return { group: "ninangs" };
+  // "Principal Sponsor" without ninong/ninang goes with the ninongs (left column)
+  if (/ninong|godfather|principal\s*sponsor/.test(r)) return { group: "ninongs" };
   const bearer = r.match(/(?:^|\s)(?!(?:our|the|a|my)\s)([a-z]+)\s+bearer/);
   if (bearer || /\bbearer\b/.test(r)) return { group: "bearers", sub: title(bearer ? `${bearer[1]} bearer` : "bearer") };
   if (/flower\s*girl/.test(r)) return { group: "flowerGirls" };
@@ -60,19 +76,24 @@ export function slotOf(role: string, custom: CustomRole[] = []): Slot | null {
 /** The "Will you be …?" text for a group. */
 export function roleFor(s: Slot, w: Pick<Wedding, "groom" | "bride">): string {
   switch (s.group) {
+    case "parentsGroom": return "one of the Parents of the Groom";
+    case "parentsBride": return "one of the Parents of the Bride";
     case "ninongs": return "our Ninong";
     case "ninangs": return "our Ninang";
+    case "candleSponsors": return "our candle sponsor";
+    case "veilSponsors": return "our veil sponsor";
+    case "cordSponsors": return "our cord sponsor";
     case "bestMan": return `${w.groom}’s Best Man`;
-    case "maidOfHonor": return `${w.bride}’s Maid of Honor`;
-    case "groomSquad": return "part of our groom’s squad";
-    case "brideSquad": return "part of our bride’s squad";
+    case "maidOfHonor": return `${w.bride}’s Matron of Honor`;
+    case "groomSquad": return "one of our groomsmen";
+    case "brideSquad": return "one of our bridesmaids";
     case "bearers": return `our ${(s.sub || "Bearer").trim().toLowerCase().replace(/^bible\b/, "Bible")}`;
     case "flowerGirls": return "our flower girl";
     case "custom": return s.sub ? `our ${s.sub.replace(/s$/, "").toLowerCase()}` : "";
   }
 }
 
-export const BEARER_TYPES = ["Bible Bearer", "Ring Bearer", "Coin Bearer", "Cord Bearer", "Veil Bearer", "Candle Bearer"];
+export const BEARER_TYPES = ["Bible Bearer", "Ring Bearer", "Coin Bearer"];
 
 /** Suggestions for the invite "Role" field: the built-in roles, then your own. */
 export function roleSuggestions(w: Pick<Wedding, "groom" | "bride" | "customRoles">): string[] {
