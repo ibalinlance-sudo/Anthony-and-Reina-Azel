@@ -328,10 +328,24 @@
 .db-switch input:checked + span { background: var(--db-ok); }
 .db-switch input:checked + span::after { transform: translateX(18px); }
 .db-switch input:focus-visible + span { outline: 2px solid var(--db-gold); outline-offset: 2px; }
+/* second switch: personal invite links (burgundy when on) */
+.db-layout-switches { display: flex; align-items: center; gap: 22px; flex-shrink: 0; }
+.db-switch-invite input:checked + span { background: var(--db-brand); }
+.db-switch.is-locked { opacity: .45; cursor: not-allowed; }
+.db-switch.is-locked input { cursor: not-allowed; }
+.db-layout-cols { display: flex; justify-content: flex-end; gap: 14px; padding: 0 86px 4px 0; font-size: .64rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--db-soft); }
+.db-layout-cols span { width: 48px; text-align: center; line-height: 1.2; }
+.db-layout-text em.db-layout-inv { color: var(--db-brand); background: rgba(81,29,41,.08); text-transform: none; letter-spacing: .01em; font-weight: 500; font-size: .74rem; }
 @media (max-width: 640px) {
   .db-layout li { gap: 8px; padding: 10px 8px; }
   .db-layout-grip { display: none; }
   .db-layout-row { cursor: default; }
+  /* room for the text: switches closer together, up/down arrows stacked */
+  .db-layout-switches { gap: 12px; }
+  .db-layout-row .db-rowtools { flex-direction: column; gap: 2px; }
+  .db-layout-row .db-rowtools button { width: 32px; height: 28px; }
+  .db-layout-cols { gap: 8px; padding-right: 48px; font-size: .58rem; }
+  .db-layout-cols span { width: 44px; }
 }
 
 

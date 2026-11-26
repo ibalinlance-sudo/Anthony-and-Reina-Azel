@@ -21,6 +21,7 @@ import Footer from "@/components/Footer";
 import RevealObserver from "@/components/RevealObserver";
 import { WeddingProvider } from "@/components/WeddingProvider";
 import { getContent } from "@/lib/content";
+import { findInvite } from "@/lib/wedding";
 import { normalizeOrder, type SectionKey } from "@/lib/sections";
 import { autoHiddenSections } from "@/lib/autoHidden";
 import { shareMeta } from "@/lib/seo";
@@ -52,11 +53,15 @@ const BLOCKS: Record<SectionKey, () => React.ReactNode> = {
   gifts: () => <Gifts />,
 };
 
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ to?: string | string[] }> }) {
   const loaded = await getContent();
+  const to = (await searchParams).to;
+  // a personal invite link (?to=…) leaves out the sections chosen for it in the dashboard (never the letter itself)
+  const invite = findInvite(loaded, Array.isArray(to) ? to[0] : to ?? null);
+  const inviteOff = invite ? (loaded.layout?.inviteHidden ?? ["rsvp"]).filter((k) => k !== "letter") : [];
   // switched off in the dashboard, plus sections with nothing to show yet (no video link, no songs, no chapters, no entourage)
-  const hidden = new Set([...(loaded.layout?.hidden ?? []), ...Object.keys(autoHiddenSections(loaded))]);
-  const content = { ...loaded, layout: { order: loaded.layout?.order ?? [], hidden: [...hidden] } };
+  const hidden = new Set([...(loaded.layout?.hidden ?? []), ...inviteOff, ...Object.keys(autoHiddenSections(loaded))]);
+  const content = { ...loaded, layout: { ...loaded.layout, order: loaded.layout?.order ?? [], hidden: [...hidden] } };
   const order = normalizeOrder(content.layout?.order).filter((k) => !hidden.has(k));
   return (
     <WeddingProvider value={content}>

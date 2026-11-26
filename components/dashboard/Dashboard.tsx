@@ -199,8 +199,8 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl 
           )}
 
           {tab === "layout" && (
-            <LayoutEditor order={c.layout?.order ?? []} hidden={c.layout?.hidden ?? []} auto={autoHiddenSections(c)}
-              onChange={(order, hidden) => up((d) => { d.layout = { order: [...order], hidden: [...hidden] }; })} />
+            <LayoutEditor order={c.layout?.order ?? []} hidden={c.layout?.hidden ?? []} inviteHidden={c.layout?.inviteHidden ?? ["rsvp"]} auto={autoHiddenSections(c)}
+              onChange={(order, hidden, inviteHidden) => up((d) => { d.layout = { order: [...order], hidden: [...hidden], inviteHidden: [...inviteHidden] }; })} />
           )}
 
           {tab === "venues" && (

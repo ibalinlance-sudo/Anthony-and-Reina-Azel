@@ -213,6 +213,8 @@ export const defaultWedding = {
   layout: {
     order: [...DEFAULT_ORDER] as string[],
     hidden: [] as string[],
+    // sections left out on personal invite links (?to=…). RSVP by default: their Yes/No on the letter is their reply.
+    inviteHidden: ["rsvp"] as string[],
   },
 
   // Every photo on the site. Local defaults live in /public/images; dashboard uploads become /api/photo/<driveId>.

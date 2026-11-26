@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useWedding } from "./WeddingProvider";
+import { useHiddenSections, useWedding } from "./WeddingProvider";
 import { openRsvp } from "./Rsvp";
 import Monogram from "./Monogram";
 
@@ -19,6 +19,7 @@ const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i
 /** A compact, swipeable stack of wishes over drifting columns of photos and notes. */
 export default function Wishes() {
   const wedding = useWedding();
+  const rsvpOn = !useHiddenSections().includes("rsvp");
   const [wishes, setWishes] = useState<Wish[] | null>(null);
   const [idx, setIdx] = useState(0);
   const [visible, setVisible] = useState(false);
@@ -171,7 +172,7 @@ export default function Wishes() {
               <svg viewBox="0 0 24 24" aria-hidden><path d="M15 5l-7 7 7 7" /></svg>
             </button>
           )}
-          <button type="button" className="wishes-cta" onClick={openRsvp}>Leave a wish</button>
+          {rsvpOn && <button type="button" className="wishes-cta" onClick={openRsvp}>Leave a wish</button>}
           {n > 1 && (
             <button type="button" onClick={() => go(1)} aria-label="Next wish">
               <svg viewBox="0 0 24 24" aria-hidden><path d="M9 5l7 7-7 7" /></svg>
