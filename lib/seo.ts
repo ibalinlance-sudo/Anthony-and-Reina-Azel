@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { findInvite, type Wedding } from "./wedding";
+import { defaultWedding, findInvite, type Wedding } from "./wedding";
 
 // Link previews need absolute URLs. Set NEXT_PUBLIC_SITE_URL to the live address (e.g. https://chanandpia.com);
 // on Vercel the production domain is picked up automatically.
@@ -8,10 +8,13 @@ export const siteUrl =
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "") ||
   (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
 const abs = (u: string) => new URL(u, siteUrl).toString();
+const LEGACY_IMAGE = "/og/save-the-date.jpg";
 
 /** The link preview (Messenger, Viber, WhatsApp, Telegram, iMessage…) for the site, or for one guest's personal link. */
 export function shareMeta(w: Wedding, to?: string | null): Metadata {
-  const img = w.meta.image || w.photos.slots.hero.d || w.photos.slots.hero.m;
+  // the old template default counts as "not chosen", so an earlier dashboard save still gets the new preview
+  const chosen = w.meta.image && w.meta.image !== LEGACY_IMAGE ? w.meta.image : "";
+  const img = chosen || defaultWedding.meta.image || w.photos.slots.hero.d || w.photos.slots.hero.m;
   const couple = `${w.bride} & ${w.groom}`;
   const invite = findInvite(w, to ?? null);
   const nick = invite ? invite.nickname.trim() || invite.name.trim().split(/\s+/)[0] : "";
@@ -23,7 +26,7 @@ export function shareMeta(w: Wedding, to?: string | null): Metadata {
     : w.meta.description;
   const alt = `${couple} — ${w.dateLabel}`;
   const type = img?.endsWith(".png") ? "image/png" : img?.endsWith(".webp") ? "image/webp" : "image/jpeg";
-  const images = img ? [{ url: abs(img), width: 1200, height: 630, alt, type }] : [];
+  const images = img ? [{ url: abs(img), secureUrl: abs(img), width: 1200, height: 630, alt, type }] : [];
 
   return {
     title, description,
@@ -31,7 +34,7 @@ export function shareMeta(w: Wedding, to?: string | null): Metadata {
     // site's preview instead); apps use the shared link itself. They're also kept out of search engines.
     robots: invite ? { index: false, follow: false } : null,
     alternates: { canonical: invite ? null : "/" },
-    openGraph: { type: "website", ...(invite ? {} : { url: abs("/") }), siteName: couple, locale: "en_PH", title, description, images },
+    openGraph: { type: "website", ...(invite ? {} : { url: abs("/") }), siteName: `${couple} · Wedding`, locale: "en_PH", title, description, images },
     twitter: { card: "summary_large_image", title, description, images: img ? [{ url: abs(img), alt }] : [] },
   };
 }

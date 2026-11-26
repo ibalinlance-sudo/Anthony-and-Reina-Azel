@@ -65,15 +65,17 @@ export default function StoryEditor({ items, onChange, uploadsEnabled }: Props) 
                     {c.image ? <img src={c.image} alt="" loading="lazy" /> : <span>No photo</span>}
                   </span>
                   <span className="db-story-text">
+                    <span className="db-story-when">{c.when || "No date yet"}</span>
                     <strong>{c.title || `Chapter ${i + 1}`}</strong>
-                    <small>{c.when || "no date yet"} · photo on the {side}</small>
+                    <small>{c.text ? c.text : <em>No story written yet</em>}</small>
                   </span>
+                  <span className="db-story-chev" aria-hidden><Icon name="chevron" size={16} /></span>
                 </button>
-                <span className="db-rowtools">
+                <span className="db-rowtools db-story-tools">
                   <button type="button" onClick={() => move(i, i - 1)} disabled={i === 0} aria-label="Move up" title="Move up"><Icon name="up" size={16} /></button>
                   <button type="button" onClick={() => move(i, i + 1)} disabled={i === items.length - 1} aria-label="Move down" title="Move down"><Icon name="down" size={16} /></button>
-                  <button type="button" onClick={() => duplicate(i)} aria-label="Duplicate" title="Duplicate"><Icon name="copy" size={16} /></button>
-                  <button type="button" className="db-danger" onClick={() => remove(i)} aria-label="Remove" title="Remove"><Icon name="trash" size={16} /></button>
+                  <button type="button" className="db-story-extra" onClick={() => duplicate(i)} aria-label="Duplicate" title="Duplicate"><Icon name="copy" size={16} /></button>
+                  <button type="button" className="db-danger db-story-extra" onClick={() => remove(i)} aria-label="Remove" title="Remove"><Icon name="trash" size={16} /></button>
                 </span>
               </div>
               {isOpen && (
@@ -88,8 +90,13 @@ export default function StoryEditor({ items, onChange, uploadsEnabled }: Props) 
                       <select value={c.side ?? "auto"} onChange={(e) => set(i, { side: e.target.value as StoryChapter["side"] })}>
                         {SIDES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                       </select>
-                      <small className="db-hint">“Alternate” switches sides from chapter to chapter.</small>
+                      <small className="db-hint">“Alternate” switches sides from chapter to chapter — this one shows its photo on the {side}.</small>
                     </label>
+                  </div>
+                  <div className="db-story-actions">
+                    <button type="button" className="db-btn db-btn-ghost" onClick={() => duplicate(i)}><Icon name="copy" size={15} />Duplicate</button>
+                    <button type="button" className="db-btn db-btn-ghost db-story-remove" onClick={() => remove(i)}><Icon name="trash" size={15} />Remove</button>
+                    <button type="button" className="db-btn db-btn-primary" onClick={() => setOpen(null)}>Done</button>
                   </div>
                 </div>
               )}

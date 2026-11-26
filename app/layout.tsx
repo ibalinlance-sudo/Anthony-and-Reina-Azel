@@ -10,10 +10,21 @@ const script = Pinyon_Script({ subsets: ["latin"], weight: "400", variable: "--f
 
 export async function generateMetadata(): Promise<Metadata> {
   const w = await getContent();
-  return { metadataBase: new URL(siteUrl), applicationName: `${w.bride} & ${w.groom}`, ...shareMeta(w) };
+  const couple = `${w.bride} & ${w.groom}`;
+  return {
+    metadataBase: new URL(siteUrl),
+    applicationName: couple,
+    keywords: [couple, `${w.bride} and ${w.groom}`, "wedding", "wedding invitation", "RSVP", w.dateLabel, w.ceremony.name, w.hashtag].filter(Boolean),
+    authors: [{ name: couple }],
+    creator: couple,
+    category: "wedding",
+    appleWebApp: { capable: true, title: couple, statusBarStyle: "black-translucent" },
+    formatDetection: { telephone: false, email: false, address: false },
+    ...shareMeta(w),
+  };
 }
 
-export const viewport: Viewport = { themeColor: "#511d29", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#511d29", colorScheme: "light", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

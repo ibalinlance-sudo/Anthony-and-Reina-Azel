@@ -190,7 +190,7 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl 
                   <Text label="Description" value={c.meta.description} onChange={(v) => up((d) => { d.meta.description = v; })} />
                   <div className="db-wide">
                     <PhotoPicker label="Link preview image (1200 × 630)" value={c.meta.image ?? ""} enabled={connected} maxEdge={1200}
-                      onChange={(v) => up((d) => { d.meta.image = v || "/og/save-the-date.jpg"; })}
+                      onChange={(v) => up((d) => { d.meta.image = v || defaultWedding.meta.image; })}
                       hint="Shown when the link is shared in Messenger, Viber, WhatsApp and iMessage. Apps cache previews, so changes can take a while to appear." />
                   </div>
                 </Grid>

@@ -19,9 +19,9 @@ export const defaultWedding = {
 
   meta: {
     title: "Cath & Gener · January 17, 2027",
-    description: "You are cordially invited to celebrate the wedding of Cath & Gener.",
-    // link preview shown in Messenger, Viber, WhatsApp, iMessage… (1200×630)
-    image: "/og/save-the-date.jpg",
+    description: "You are cordially invited to celebrate the wedding of Cath & Gener on January 17, 2027 at St. Therese of the Child Jesus Parish, Lipa City.",
+    // link preview shown in Messenger, Viber, WhatsApp, iMessage… (1200×630) — made from public/monogram/LinkPreview.png
+    image: "/og/link-preview.jpg",
   },
 
   // Background music. TikTok links can't be played directly — save the song as an mp3
