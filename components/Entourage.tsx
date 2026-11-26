@@ -1,6 +1,6 @@
 "use client";
 import { Fragment } from "react";
-import { approvedEntourage, customGroups, type Group as GroupKey } from "@/lib/entourage";
+import { siteEntourage, customGroups, type Group as GroupKey } from "@/lib/entourage";
 import { useWedding } from "./WeddingProvider";
 import Photo from "./Photo";
 
@@ -25,18 +25,10 @@ function Group({ title, children, featured }: { title: string; children: React.R
   );
 }
 
-const Ornament = () => (
-  <svg className="ent-orn" viewBox="0 0 120 12" aria-hidden>
-    <path d="M0 6h48M72 6h48" />
-    <path d="M60 1l5 5-5 5-5-5z" />
-    <circle cx="51" cy="6" r="1" /><circle cx="69" cy="6" r="1" />
-  </svg>
-);
-
 export default function Entourage() {
   const wedding = useWedding();
   // only people who said yes (Approved in the Invites sheet) are shown
-  const g = approvedEntourage(wedding.invites, wedding.customRoles);
+  const g = siteEntourage(wedding.invites, wedding.customRoles);
   // your own roles (Candle Sponsors, Veil Sponsors…), two to a block like the built-in pairs
   const extra = customGroups(g.custom, wedding.customRoles);
   const extraPairs = Array.from({ length: Math.ceil(extra.length / 2) }, (_, i) => extra.slice(i * 2, i * 2 + 2));
@@ -107,9 +99,9 @@ export default function Entourage() {
           <header className="sec-head reveal" style={{ marginBottom: 0 }}>
             <p className="eyebrow">The Wedding</p>
             <h2 className="title">Entourage</h2>
-            <div className="rule" style={{ background: "var(--gold-soft)" }} />
+            <div className="rule" style={{ background: "#c9cf98" }} />
           </header>
-          {blocks.map((b, i) => <Fragment key={i}>{i > 0 && <Ornament />}{b}</Fragment>)}
+          {blocks.map((b, i) => <Fragment key={i}>{b}</Fragment>)}
         </div>
       </div>
     </section>

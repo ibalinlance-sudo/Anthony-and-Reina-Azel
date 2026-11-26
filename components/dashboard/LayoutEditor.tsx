@@ -4,10 +4,10 @@ import { DEFAULT_ORDER, SECTIONS, normalizeOrder, type SectionKey } from "@/lib/
 import { Card, Section } from "./fields";
 import { Icon } from "./icons";
 
-type Props = { order: string[]; hidden: string[]; onChange: (order: SectionKey[], hidden: string[]) => void };
+type Props = { order: string[]; hidden: string[]; auto?: Record<string, string>; onChange: (order: SectionKey[], hidden: string[]) => void };
 
 /** Reorder the page sections (drag on desktop, arrows everywhere) and switch each one on or off. */
-export default function LayoutEditor({ order, hidden, onChange }: Props) {
+export default function LayoutEditor({ order, hidden, auto = {}, onChange }: Props) {
   const list = normalizeOrder(order);
   const off = new Set(hidden);
   const [drag, setDrag] = useState<number | null>(null);
@@ -22,7 +22,7 @@ export default function LayoutEditor({ order, hidden, onChange }: Props) {
   };
   const toggle = (k: SectionKey) => onChange(list, off.has(k) ? hidden.filter((h) => h !== k) : [...hidden, k]);
   const isDefault = list.join() === DEFAULT_ORDER.join() && !hidden.length;
-  const shown = list.filter((k) => !off.has(k)).length;
+  const shown = list.filter((k) => !off.has(k) && !auto[k]).length;
 
   return (
     <Section id="layout" title="Page Layout" desc="Choose the order of the sections on the website and which ones to show. Save to update the live site.">
@@ -31,7 +31,7 @@ export default function LayoutEditor({ order, hidden, onChange }: Props) {
           Reset
         </button>
       }>
-        <p className="db-hint db-layout-sum">{shown} of {list.length} sections shown · drag to reorder on a computer, or use the arrows.</p>
+        <p className="db-hint db-layout-sum">{shown} of {list.length} sections on the site · drag to reorder on a computer, or use the arrows. Press <b>Save</b> to update the live site.</p>
 
         <ol className="db-layout">
           <li className="db-layout-fixed"><span className="db-layout-pin">Top</span><div><strong>Opening envelope &amp; Hero</strong><small>Always first</small></div></li>
@@ -39,9 +39,10 @@ export default function LayoutEditor({ order, hidden, onChange }: Props) {
           {list.map((k, i) => {
             const s = SECTIONS.find((x) => x.key === k)!;
             const hiddenNow = off.has(k);
+            const why = !hiddenNow ? auto[k] : undefined;
             return (
               <li key={k} draggable
-                className={`db-layout-row ${hiddenNow ? "is-off" : ""} ${drag === i ? "is-drag" : ""} ${over === i && drag !== null && drag !== i ? (drag < i ? "is-over-after" : "is-over-before") : ""}`}
+                className={`db-layout-row ${hiddenNow ? "is-off" : ""} ${why ? "is-auto" : ""} ${drag === i ? "is-drag" : ""} ${over === i && drag !== null && drag !== i ? (drag < i ? "is-over-after" : "is-over-before") : ""}`}
                 onDragStart={(e) => { setDrag(i); e.dataTransfer.effectAllowed = "move"; }}
                 onDragOver={(e) => { e.preventDefault(); setOver(i); }}
                 onDragLeave={() => setOver((o) => (o === i ? null : o))}
@@ -53,6 +54,7 @@ export default function LayoutEditor({ order, hidden, onChange }: Props) {
                   <strong>{s.label}</strong>
                   {"note" in s && <small>{s.note}</small>}
                   {hiddenNow && <em>Hidden</em>}
+                  {why && <em className="db-layout-auto">{why}</em>}
                 </div>
                 <label className="db-switch" title={hiddenNow ? "Show this section" : "Hide this section"}>
                   <input type="checkbox" checked={!hiddenNow} onChange={() => toggle(k)} aria-label={`Show ${s.label}`} />

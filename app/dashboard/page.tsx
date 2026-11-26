@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Dashboard from "@/components/dashboard/Dashboard";
+import { LibraryProvider } from "@/components/dashboard/Library";
+import { getLibrary } from "@/lib/library";
 import Login from "@/components/dashboard/Login";
 import { isAuthed, passwordConfigured } from "@/lib/auth";
 import { appsScriptConfigured } from "@/lib/appsScript";
@@ -17,5 +19,9 @@ export default async function DashboardPage() {
   // GOOGLE_SHEET_URL: the spreadsheet's address, for the "Google Sheet" shortcut (only Google Sheets links are accepted)
   const sheet = process.env.GOOGLE_SHEET_URL?.trim() ?? "";
   const sheetUrl = /^https:\/\/docs\.google\.com\/spreadsheets\//.test(sheet) ? sheet : undefined;
-  return <Dashboard initial={initial} connected={appsScriptConfigured()} invitesSource={invitesSource} sheetUrl={sheetUrl} />;
+  return (
+    <LibraryProvider value={getLibrary()}>
+      <Dashboard initial={initial} connected={appsScriptConfigured()} invitesSource={invitesSource} sheetUrl={sheetUrl} />
+    </LibraryProvider>
+  );
 }

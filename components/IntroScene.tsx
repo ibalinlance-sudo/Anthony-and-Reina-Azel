@@ -11,7 +11,7 @@ const CARD_TOP = 0.04;   // card's top edge sits just inside the envelope
 const CARD_H = 1.85;     // card is taller than the envelope (the rest is hidden in the pocket)
 const RISE = 1.45;       // how far it is pulled out — its bottom stays tucked inside
 
-// Deterministic "random" gold dust (same on server and client → no hydration mismatch)
+// Deterministic "random" dust (same on server and client → no hydration mismatch)
 const rand = (i: number, n: number) => { const x = Math.sin(i * 91.37 + n * 12.9) * 43758.5453; return +(x - Math.floor(x)).toFixed(3); };
 const dust = Array.from({ length: 26 }, (_, i) => ({
   left: rand(i, 1) * 100, delay: -rand(i, 2) * 18, dur: 12 + rand(i, 3) * 14,
@@ -27,7 +27,7 @@ const collage: { kind: "pola" | "print"; cap?: string; tape?: "l" | "r" }[] = [
 ];
 
 
-export default function IntroScene({ stage, guest, onOpen, onSkip }: { stage: Stage; guest?: string; onOpen: () => void; onSkip: () => void }) {
+export default function IntroScene({ stage, onOpen, onSkip }: { stage: Stage; guest?: string; onOpen: () => void; onSkip: () => void }) {
   const wedding = useWedding();
   const weekday = weekdayOf(wedding);
   const cardPhoto = wedding.photos.slots.card.d ?? wedding.photos.slots.card.m;
@@ -107,7 +107,7 @@ export default function IntroScene({ stage, guest, onOpen, onSkip }: { stage: St
       <div className="intro-content">
         <header className="intro-head">
           <p className="intro-eyebrow">Together with their families</p>
-          <h1 className="intro-names">{wedding.groom} <span className="amp">&amp;</span> {wedding.bride}</h1>
+          <h1 className="intro-names">{wedding.bride} <span className="amp">&amp;</span> {wedding.groom}</h1>
           <p className="intro-date">{weekday} <i /> {wedding.dateLabel}</p>
         </header>
 
@@ -117,40 +117,31 @@ export default function IntroScene({ stage, guest, onOpen, onSkip }: { stage: St
 
           <span ref={wrapRef} className="env-card-wrap">
             <span ref={cardRef} className="env-card">
-              <span className="card-foil" />
-              <span className="card-foil card-foil-inner" />
-              <span className="card-inner">
-                <span className="card-arch"><img src={cardPhoto} alt="" /></span>
-                <span className="card-eyebrow">Together with their families</span>
-                <span className="card-names">
-                  <span>{wedding.groomFull}</span>
-                  <span className="card-amp">&amp;</span>
-                  <span>{wedding.brideFull}</span>
-                </span>
-                <span className="card-request">request the honour of your presence<br />as they celebrate their marriage</span>
-                <span className="card-date">
+              {/* full-width photo, monogram medallion pressed over its lower edge */}
+              <span className="card-photo">
+                <img src={cardPhoto} alt="" />
+                <span className="card-medal"><Monogram /></span>
+              </span>
+              <span className="card-body">
+                <span className="card-invited">You are invited</span>
+                <span className="card-to">to the wedding of</span>
+                <span className="card-names">{wedding.bride} <i>&amp;</i> {wedding.groom}</span>
+                <span className="card-when">
                   <span>{weekday}</span>
-                  <b>{wedding.dateLabel.replace(/,\s*\d{4}$/, "")}</b>
-                  <span>{wedding.dateISO.slice(0, 4)}</span>
+                  <b>{Number(wedding.dateISO.slice(8, 10))}</b>
+                  <span>{wedding.dateLabel.split(" ")[0]} {wedding.dateISO.slice(0, 4)}</span>
                 </span>
                 <span className="card-time">at {wedding.ceremony.time}</span>
                 <span className="card-venue">
                   {wedding.ceremony.name}
                   {wedding.ceremony.address && <small>{wedding.ceremony.address}</small>}
                 </span>
-                <span className="card-recep">Reception to follow at {wedding.reception.name}</span>
-                <span className="card-mono"><Monogram /></span>
               </span>
             </span>
           </span>
 
           <span className="env-pocket">
             <EnvelopeFront />
-            <span className="env-to">
-              <small>To</small>
-              <span>{guest ?? "Our Dearest Family & Friends"}</span>
-            </span>
-            <span className="env-sheen" />
           </span>
 
           <span className="env-flap">
@@ -158,9 +149,10 @@ export default function IntroScene({ stage, guest, onOpen, onSkip }: { stage: St
             <span className="flap-in"><FlapInner /></span>
           </span>
 
+          {/* peony bouquet tucked over the bottom-left corner */}
+          <span className="env-deco" aria-hidden><img src="/decoration/peony-corner.webp" alt="" decoding="async" /></span>
+
           <span className="env-seal">
-            <Sprig />
-            <span className="seal-pulse" />
             <span className="seal-half seal-l"><SealBody id="l" /></span>
             <span className="seal-half seal-r"><SealBody id="r" /></span>
           </span>
@@ -175,117 +167,190 @@ export default function IntroScene({ stage, guest, onOpen, onSkip }: { stage: St
 }
 
 /* ───────── envelope artwork (SVG) ───────── */
+// Matte olive envelope, wine + rose striped liner with blush peonies, blind-embossed monogram seal.
 
-const PAPER_LIGHT = "#f7f2ea";
-const PAPER_MID = "#efe6d8";
-const PAPER_DARK = "#e2d6c3";
+const OLIVE = "#97a45b";        // reference envelope green
+const OLIVE_LIGHT = "#9eab62";
+const OLIVE_SHADE = "#8c994f";
+const EDGE_LIGHT = "#cfd99c";
+const SHADOW = "#252b0a";
+const WINE = "#651527";
+const ROSE = "#c25a6b";
+const PETAL = "#f2aaa7";
+const PETAL_LIGHT = "#f7bdb9";
+const INK = "#8a2a3b";
 
+// matte paper: fine tooth + soft mottling, multiplied over the flat colour
 function PaperDefs({ id }: { id: string }) {
   return (
     <>
       <filter id={`grain-${id}`} x="0" y="0" width="100%" height="100%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="4" result="n" />
-        <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 0.09 0" />
+        <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="4" result="n" />
+        <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.12  0 0 0 0 0.14  0 0 0 0 0.04  0 0 0 0.11 0" />
         <feComposite in2="SourceGraphic" operator="in" />
       </filter>
-      <filter id={`fiber-${id}`} x="0" y="0" width="100%" height="100%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.35" numOctaves="2" seed="9" result="f" />
-        <feColorMatrix in="f" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.07 0" />
+      <filter id={`mottle-${id}`} x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="3" seed="11" result="m" />
+        <feColorMatrix in="m" type="matrix" values="0 0 0 0 0.2  0 0 0 0 0.24  0 0 0 0 0.06  0 0 0 0.09 -0.02" />
+        <feComposite in2="SourceGraphic" operator="in" />
+      </filter>
+      {/* paper tooth lit from the top-left: tiny highlights and pits */}
+      <filter id={`tooth-${id}`} x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="t" />
+        <feDiffuseLighting in="t" surfaceScale="0.9" lightingColor="#fff" result="l"><feDistantLight azimuth="225" elevation="58" /></feDiffuseLighting>
+        <feColorMatrix in="l" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.16 0 0 0 -0.1" />
         <feComposite in2="SourceGraphic" operator="in" />
       </filter>
     </>
   );
 }
 
+const Paper = ({ d, id }: { d: string; id: string }) => (
+  <>
+    <path d={d} fill="#fff" filter={`url(#mottle-${id})`} />
+    <path d={d} fill="#fff" filter={`url(#tooth-${id})`} />
+    <path d={d} fill="#fff" filter={`url(#grain-${id})`} />
+  </>
+);
+
 function EnvelopeFront() {
-  const left = "M0 3 Q0 0 3 0 L283 205 Q300 218 283 232 L3 414 Q0 414 0 411 Z";
-  const right = "M600 3 Q600 0 597 0 L317 205 Q300 218 317 232 L597 414 Q600 414 600 411 Z";
-  const bottom = "M0 414 L0 404 C 110 332, 220 252, 286 206 Q300 196 314 206 C 380 252, 490 332, 600 404 L600 414 Z";
+  // side flaps meet under the bottom flap; the bottom flap rises in a soft curved V to a rounded point
+  const left = "M0 6 Q0 0 6 2 L292 214 Q300 222 292 230 L6 412 Q0 414 0 408 Z";
+  const right = "M600 6 Q600 0 594 2 L308 214 Q300 222 308 230 L594 412 Q600 414 600 408 Z";
+  const bottomEdge = "M0 398 C 96 336, 196 268, 270 214 Q300 190 330 214 C 404 268, 504 336, 600 398";
+  const bottom = `${bottomEdge} L600 408 Q600 414 594 414 L6 414 Q0 414 0 408 Z`;
   return (
     <svg className="env-svg" viewBox="0 0 600 414" preserveAspectRatio="none" aria-hidden>
       <defs>
         <PaperDefs id="front" />
-        <linearGradient id="sideL" x1="0" x2="1">
-          <stop offset="0" stopColor={PAPER_MID} /><stop offset=".85" stopColor={PAPER_DARK} />
+        <linearGradient id="sideL" x1="0" y1="0" x2="1" y2=".3">
+          <stop offset="0" stopColor={OLIVE} /><stop offset=".7" stopColor={OLIVE_SHADE} /><stop offset="1" stopColor="#879449" />
         </linearGradient>
-        <linearGradient id="sideR" x1="1" x2="0">
-          <stop offset="0" stopColor={PAPER_MID} /><stop offset=".85" stopColor={PAPER_DARK} />
+        <linearGradient id="sideR" x1="1" y1="0" x2="0" y2=".3">
+          <stop offset="0" stopColor={OLIVE} /><stop offset=".7" stopColor={OLIVE_SHADE} /><stop offset="1" stopColor="#879449" />
         </linearGradient>
         <linearGradient id="bottomG" x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0" stopColor={PAPER_LIGHT} /><stop offset="1" stopColor="#f1e9dd" />
+          <stop offset="0" stopColor={OLIVE} /><stop offset=".75" stopColor={OLIVE_LIGHT} /><stop offset="1" stopColor="#a2ae66" />
         </linearGradient>
-        <filter id="foldShadow" x="-10%" y="-20%" width="120%" height="140%">
-          <feDropShadow dx="0" dy="-3" stdDeviation="4" floodColor="#4a2a1c" floodOpacity="0.2" />
+        {/* the bottom flap sits on top of the side flaps: soft contact shadow just above its edge */}
+        <filter id="foldShadow" x="-10%" y="-30%" width="120%" height="160%">
+          <feDropShadow dx="0" dy="-1.5" stdDeviation="2.2" floodColor={SHADOW} floodOpacity="0.3" />
         </filter>
         <filter id="sideShadow" x="-10%" y="-10%" width="120%" height="120%">
-          <feDropShadow dx="0" dy="0" stdDeviation="3" floodColor="#4a2a1c" floodOpacity="0.14" />
+          <feDropShadow dx="0" dy="0" stdDeviation="1.6" floodColor={SHADOW} floodOpacity="0.22" />
         </filter>
       </defs>
       <path d={left} fill="url(#sideL)" filter="url(#sideShadow)" />
       <path d={right} fill="url(#sideR)" filter="url(#sideShadow)" />
+      <Paper d={left} id="front" />
+      <Paper d={right} id="front" />
       <path d={bottom} fill="url(#bottomG)" filter="url(#foldShadow)" />
-      {/* fold highlight along the bottom flap edge */}
-      <path d="M0 404 C 110 332, 220 252, 286 206 Q300 196 314 206 C 380 252, 490 332, 600 404" fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth="1.2" />
-      {/* paper grain + fibres over everything */}
-      <g opacity="1">
-        <path d={left} fill="#fff" filter="url(#grain-front)" />
-        <path d={right} fill="#fff" filter="url(#grain-front)" />
-        <path d={bottom} fill="#fff" filter="url(#grain-front)" />
-        <path d={bottom} fill="#fff" filter="url(#fiber-front)" />
-      </g>
+      <Paper d={bottom} id="front" />
+      {/* crisp folded edge: bright lip, then a hairline shadow under it */}
+      <path d={bottomEdge} fill="none" stroke={EDGE_LIGHT} strokeOpacity=".75" strokeWidth="1.1" transform="translate(0 1)" />
+      <path d={bottomEdge} fill="none" stroke={SHADOW} strokeOpacity=".22" strokeWidth=".8" transform="translate(0 -.6)" />
+      {/* slight crease where the side flaps fold at the outer edges */}
+      <path d="M1.5 8 L1.5 406 M598.5 8 L598.5 406" stroke={EDGE_LIGHT} strokeOpacity=".35" strokeWidth="1" />
     </svg>
   );
 }
 
 function FlapOuter() {
-  const d = "M0 0 L600 0 L600 5 C 486 88, 368 190, 316 226 Q300 237 284 226 C 232 190, 114 88, 0 5 Z";
+  const edge = "M0 4 C 104 72, 214 158, 270 204 Q300 230 330 204 C 386 158, 496 72, 600 4";
+  const shape = `M0 4 Q0 0 6 0 L594 0 Q600 0 600 4 C 496 72, 386 158, 330 204 Q300 230 270 204 C 214 158, 104 72, 0 4 Z`;
   return (
     <svg className="env-svg flap-svg" viewBox="0 0 600 240" preserveAspectRatio="none" aria-hidden>
       <defs>
         <PaperDefs id="flap" />
         <linearGradient id="flapG" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ece2d3" /><stop offset=".55" stopColor={PAPER_LIGHT} /><stop offset="1" stopColor="#faf6ef" />
+          <stop offset="0" stopColor={OLIVE_SHADE} /><stop offset=".45" stopColor={OLIVE} /><stop offset="1" stopColor="#a1ad65" />
         </linearGradient>
-        <filter id="flapShadow" x="-5%" y="-5%" width="110%" height="130%">
-          <feDropShadow dx="0" dy="5" stdDeviation="5" floodColor="#3b2015" floodOpacity="0.28" />
+        <filter id="flapShadow" x="-5%" y="-5%" width="110%" height="140%">
+          <feDropShadow dx="0" dy="2.5" stdDeviation="2.4" floodColor={SHADOW} floodOpacity="0.3" />
+          <feDropShadow dx="0" dy="8" stdDeviation="8" floodColor={SHADOW} floodOpacity="0.14" />
         </filter>
       </defs>
-      <path d={d} fill="url(#flapG)" filter="url(#flapShadow)" />
-      <path d="M0 5 C 114 88, 232 190, 284 226 Q300 237 316 226 C 368 190, 486 88, 600 5" fill="none" stroke="#fff" strokeOpacity=".8" strokeWidth="1.4" />
-      <path d={d} fill="#fff" filter="url(#grain-flap)" />
+      <path d={shape} fill="url(#flapG)" filter="url(#flapShadow)" />
+      <Paper d={shape} id="flap" />
+      <path d={edge} fill="none" stroke={EDGE_LIGHT} strokeOpacity=".7" strokeWidth="1.1" transform="translate(0 -.8)" />
+      <path d="M0 1 L600 1" stroke={EDGE_LIGHT} strokeOpacity=".4" strokeWidth="1.2" />
     </svg>
   );
 }
 
 function FlapInner() {
-  const d = "M0 240 L600 240 L600 235 C 486 152, 368 50, 316 14 Q300 3 284 14 C 232 50, 114 152, 0 235 Z";
+  const d = "M0 240 L600 240 L600 236 C 496 168, 386 82, 330 36 Q300 10 270 36 C 214 82, 104 168, 0 236 Z";
   return (
     <svg className="env-svg flap-svg" viewBox="0 0 600 240" preserveAspectRatio="none" aria-hidden>
-      <defs>
-        <LinerPattern id="flapin" />
-      </defs>
-      <path d={d} fill="url(#liner-flapin)" />
-      <path d={d} fill="none" stroke="#c5aa83" strokeWidth="3" strokeOpacity=".85" transform="translate(0 -2)" />
+      <defs><LinerPattern id="flapin" /></defs>
+      <path d={d} fill={OLIVE} />
+      {/* liner sits inside an olive border, like a lined envelope */}
+      <path d={d} fill="url(#liner-flapin)" transform="translate(300 240) scale(.9) translate(-300 -240)" />
     </svg>
+  );
+}
+
+// ruffled ring of n petals around radius r (wobble makes it look hand-drawn)
+function ruffle(r: number, n: number, rot: number, wobble = 0.12) {
+  const pt = (a: number, rr: number) => `${(Math.cos(a) * rr).toFixed(1)} ${(Math.sin(a) * rr).toFixed(1)}`;
+  let d = "";
+  for (let i = 0; i < n; i++) {
+    const a = rot + (i / n) * Math.PI * 2, b = rot + ((i + 1) / n) * Math.PI * 2;
+    const k = 1 + Math.sin(i * 2.3 + r) * wobble;
+    d += `${i ? "" : `M${pt(a, r * 0.8)}`} C${pt(a + 0.08, r * 1.12 * k)} ${pt(b - 0.08, r * 1.12 * k)} ${pt(b, r * 0.8)} `;
+  }
+  return d + "Z";
+}
+
+function Leaf({ x, y, a, s = 1 }: { x: number; y: number; a: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${a}) scale(${s})`} stroke={INK} strokeWidth={1 / s} strokeLinecap="round">
+      <path d="M0 0 C 18 -20, 62 -22, 92 0 C 62 20, 18 18, 0 0 Z" fill={PETAL} />
+      <path d="M2 0 Q 46 -3 88 0" fill="none" />
+      {[18, 34, 50, 66].map((v) => <path key={v} d={`M${v} -1 Q ${v + 8} -8 ${v + 14} -12 M${v} 1 Q ${v + 8} 8 ${v + 14} 11`} fill="none" />)}
+    </g>
+  );
+}
+
+// line-drawn peony: blush petals, wine outlines (after the reference liner)
+function Peony({ x, y, s = 1, rot = 0 }: { x: number; y: number; s?: number; rot?: number }) {
+  const line = { stroke: INK, strokeWidth: 1.1 / s, strokeLinejoin: "round" as const };
+  const rings: [number, number, string][] = [[64, 12, PETAL], [54, 11, PETAL_LIGHT], [44, 10, PETAL], [34, 9, PETAL_LIGHT], [24, 8, PETAL], [14, 6, PETAL_LIGHT]];
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+      {rings.map(([r, n, fill], i) => <path key={i} d={ruffle(r, n, i * 0.37)} fill={fill} {...line} />)}
+      {/* petal creases */}
+      {Array.from({ length: 14 }, (_, i) => {
+        const a = (i / 14) * Math.PI * 2 + 0.2, r1 = 18 + (i % 3) * 12;
+        return <path key={i} d={`M${(Math.cos(a) * r1).toFixed(1)} ${(Math.sin(a) * r1).toFixed(1)} q ${(Math.cos(a + 1.2) * 6).toFixed(1)} ${(Math.sin(a + 1.2) * 6).toFixed(1)} ${(Math.cos(a) * 9).toFixed(1)} ${(Math.sin(a) * 9).toFixed(1)}`} fill="none" {...line} />;
+      })}
+    </g>
   );
 }
 
 function LinerPattern({ id }: { id: string }) {
   return (
     <>
-      <linearGradient id={`linerbg-${id}`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#6b2738" /><stop offset="1" stopColor="#3f1522" />
-      </linearGradient>
-      <pattern id={`linerdots-${id}`} width="26" height="26" patternUnits="userSpaceOnUse">
-        <path d="M13 6 C 15 10, 16 11, 20 13 C 16 15, 15 16, 13 20 C 11 16, 10 15, 6 13 C 10 11, 11 10, 13 6 Z" fill="#c5aa83" fillOpacity=".38" />
-        <circle cx="0" cy="0" r="1.4" fill="#c5aa83" fillOpacity=".45" />
-        <circle cx="26" cy="0" r="1.4" fill="#c5aa83" fillOpacity=".45" />
-        <circle cx="0" cy="26" r="1.4" fill="#c5aa83" fillOpacity=".45" />
-        <circle cx="26" cy="26" r="1.4" fill="#c5aa83" fillOpacity=".45" />
+      <pattern id={`linerstripes-${id}`} width="44" height="44" patternUnits="userSpaceOnUse">
+        <rect width="44" height="44" fill={WINE} />
+        <rect x="22" width="22" height="44" fill={ROSE} />
       </pattern>
       <pattern id={`liner-${id}`} width="600" height="414" patternUnits="userSpaceOnUse">
-        <rect width="600" height="414" fill={`url(#linerbg-${id})`} />
-        <rect width="600" height="414" fill={`url(#linerdots-${id})`} />
+        <rect width="600" height="414" fill={`url(#linerstripes-${id})`} />
+        {/* stems */}
+        <g fill="none" stroke={INK} strokeWidth="1.3">
+          <path d="M300 120 C 330 170, 360 210, 420 250" /><path d="M300 120 C 250 170, 200 220, 150 260" />
+          <path d="M470 70 C 450 120, 430 170, 420 250" />
+        </g>
+        <Leaf x={330} y={170} a={-35} s={0.9} /><Leaf x={270} y={170} a={215} s={0.9} />
+        <Leaf x={440} y={150} a={-70} s={0.8} /><Leaf x={200} y={225} a={160} s={0.8} />
+        <Leaf x={380} y={225} a={10} s={0.85} /><Leaf x={455} y={110} a={-10} s={0.7} />
+        <Peony x={300} y={110} s={1.05} rot={8} />
+        <Peony x={485} y={60} s={0.85} rot={-20} />
+        <Peony x={130} y={70} s={0.8} rot={30} />
+        <Peony x={300} y={300} s={1} rot={-12} />
+        <Peony x={560} y={250} s={0.85} rot={14} />
+        <Peony x={40} y={260} s={0.85} rot={-30} />
       </pattern>
     </>
   );
@@ -295,8 +360,8 @@ function EnvelopeLiner({ id }: { id: string }) {
   return (
     <svg className="env-svg" viewBox="0 0 600 414" preserveAspectRatio="none" aria-hidden>
       <defs><LinerPattern id={id} /></defs>
-      <rect width="600" height="414" rx="6" fill={`url(#liner-${id})`} />
-      <rect width="600" height="414" rx="6" fill="none" stroke="#2b0d15" strokeOpacity=".4" strokeWidth="2" />
+      <rect width="600" height="414" rx="5" fill={OLIVE} />
+      <rect x="22" y="20" width="556" height="394" rx="3" fill={`url(#liner-${id})`} />
     </svg>
   );
 }
@@ -312,6 +377,7 @@ function SealBody({ id }: { id: string }) {
   );
 }
 
+// burgundy wax seal with the stamped monogram
 function WaxSeal({ id }: { id: string }) {
   return (
     <svg className="seal-svg" viewBox="0 0 120 120" aria-hidden>
@@ -335,22 +401,6 @@ function WaxSeal({ id }: { id: string }) {
       <circle cx="60" cy="60" r="40.5" fill="none" stroke="#c46a80" strokeOpacity=".35" strokeWidth="1.5" />
       {/* glossy highlight */}
       <ellipse cx="40" cy="30" rx="16" ry="7" fill="#fff" fillOpacity=".16" transform="rotate(-30 40 30)" />
-    </svg>
-  );
-}
-
-function Sprig() {
-  return (
-    <svg className="seal-sprig" viewBox="0 0 120 200" aria-hidden>
-      <path d="M60 196 C 58 150, 62 100, 52 20" fill="none" stroke="#9c8a63" strokeWidth="2" />
-      <path d="M57 120 C 46 100, 40 84, 30 70" fill="none" stroke="#9c8a63" strokeWidth="1.4" />
-      <path d="M58 92 C 70 74, 76 62, 88 48" fill="none" stroke="#9c8a63" strokeWidth="1.4" />
-      {[[52, 18], [48, 30], [57, 28], [30, 68], [26, 76], [35, 74], [88, 46], [92, 54], [83, 52], [54, 44], [60, 56], [50, 62]].map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r={3.2 + (i % 3) * 0.8} fill="#f4ecdc" stroke="#d9c9a8" strokeWidth=".8" />
-      ))}
-      {[[62, 140, 30], [56, 160, -30], [63, 176, 28]].map(([x, y, r], i) => (
-        <ellipse key={i} cx={x + (r > 0 ? 9 : -9)} cy={y} rx="11" ry="4.5" transform={`rotate(${r} ${x + (r > 0 ? 9 : -9)} ${y})`} fill="#8f9a78" />
-      ))}
     </svg>
   );
 }

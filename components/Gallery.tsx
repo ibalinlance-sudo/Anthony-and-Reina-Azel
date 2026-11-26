@@ -33,11 +33,14 @@ export default function Gallery() {
         </header>
         {wedding.hashtag && (
           <div className="gal-tag reveal">
-            <p className="gal-tag-hint">Share your photos with our hashtag</p>
-            <p className="gal-tag-name">{wedding.hashtag}</p>
-            <button className="btn btn-outline btn-sm" onClick={async () => (await copyText(wedding.hashtag)) && toast.show("Hashtag copied")}>
-              <IconCopy /> Copy hashtag
-            </button>
+            <p className="gal-tag-hint">Help us capture! Please share your photos and videos with us using our official hashtag</p>
+            <p className="gal-tag-name">
+              {wedding.hashtag}
+              <button type="button" className="gal-tag-copy" aria-label="Copy hashtag" title="Copy hashtag"
+                onClick={async () => (await copyText(wedding.hashtag)) && toast.show("Hashtag copied")}>
+                <IconCopy />
+              </button>
+            </p>
           </div>
         )}
         <div className="gallery-grid">

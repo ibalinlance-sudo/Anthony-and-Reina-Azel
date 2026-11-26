@@ -37,6 +37,45 @@ export default function Opening() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // the Save the Date video asks the song to pause while it plays
+  useEffect(() => {
+    const pause = () => { userPaused.current = true; audio.current?.pause(); };
+    window.addEventListener("wedding:pause-music", pause);
+    return () => window.removeEventListener("wedding:pause-music", pause);
+  }, []);
+
+  // the wedding playlist "holds" the song while one of its tracks plays and "releases" it when paused or stopped:
+  // the song fades out, then fades back in where it left off (only if it was playing before the hold)
+  useEffect(() => {
+    let held = false, wasPlaying = false, fade: ReturnType<typeof setInterval> | undefined;
+    const ramp = (a: HTMLAudioElement, to: number, done?: () => void) => {
+      clearInterval(fade);
+      fade = setInterval(() => {
+        const v = a.volume + (to > a.volume ? 0.05 : -0.05);
+        if ((to > a.volume && v >= to) || (to <= a.volume && v <= to)) { a.volume = Math.max(0, Math.min(1, to)); clearInterval(fade); done?.(); }
+        else a.volume = Math.max(0, Math.min(1, v));
+      }, 40);
+    };
+    const hold = () => {
+      const a = audio.current;
+      if (!a || held) return;
+      held = true;
+      wasPlaying = !a.paused;
+      if (wasPlaying) ramp(a, 0, () => a.pause());
+    };
+    const release = () => {
+      const a = audio.current;
+      if (!a || !held) return;
+      held = false;
+      if (!wasPlaying || userPaused.current) return;
+      a.volume = 0;
+      a.play().then(() => ramp(a, 0.7)).catch(() => { a.volume = 0.7; });
+    };
+    window.addEventListener("wedding:music-hold", hold);
+    window.addEventListener("wedding:music-release", release);
+    return () => { clearInterval(fade); window.removeEventListener("wedding:music-hold", hold); window.removeEventListener("wedding:music-release", release); };
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
     window.addEventListener("keydown", onKey);
@@ -58,10 +97,11 @@ export default function Opening() {
     }
     // seal cracks + flap opens → card is pulled out → card lifts to the front → fade into the site
     setStage("opening");
-    later(1150, "rising");
-    later(2950, "lifted");
-    later(5600, "leaving");
-    later(6500, "open");
+    // seal cracks (0–1s) · flap peels open slowly (0.75–2.85s) · card drawn out (2.9–5.5s) · held up · fade in
+    later(2900, "rising");
+    later(5700, "lifted");
+    later(8400, "leaving");
+    later(9800, "open"); // leaving takes 1.4s
   };
 
   // tapping while the card is held up skips straight into the site
@@ -70,7 +110,7 @@ export default function Opening() {
     timers.current.forEach(clearTimeout);
     timers.current = [];
     setStage("leaving");
-    later(900, "open");
+    later(1400, "open");
   };
 
   // The envelope tap starts the song (browsers only allow sound after a tap). If that is blocked,
@@ -113,7 +153,7 @@ export default function Opening() {
           </div>
         </div>
         <div className="menu-panel">
-          <p className="menu-eyebrow">The Wedding of {wedding.groom} &amp; {wedding.bride}</p>
+          <p className="menu-eyebrow">The Wedding of {wedding.bride} &amp; {wedding.groom}</p>
           <ol>
             {sections.map(([label, id], i) => (
               <li key={id} style={{ transitionDelay: menu ? `${0.15 + i * 0.05}s` : "0s" }}>

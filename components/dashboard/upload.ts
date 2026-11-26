@@ -2,7 +2,7 @@
 
 type Opts = { maxEdge?: number; keepPng?: boolean };
 
-function blobToBase64(b: Blob): Promise<string> {
+export function blobToBase64(b: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const r = new FileReader();
     r.onload = () => resolve(String(r.result).split(",")[1] ?? "");
@@ -11,7 +11,7 @@ function blobToBase64(b: Blob): Promise<string> {
   });
 }
 
-async function resizeImage(file: File, { maxEdge = 2200, keepPng = false }: Opts): Promise<Blob> {
+export async function resizeImage(file: File, { maxEdge = 2200, keepPng = false }: Opts): Promise<Blob> {
   const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
   const scale = Math.min(1, maxEdge / Math.max(bmp.width, bmp.height));
   const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);

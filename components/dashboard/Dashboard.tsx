@@ -6,16 +6,19 @@ import { Icon } from "./icons";
 import Rsvps from "./Rsvps";
 import LayoutEditor from "./LayoutEditor";
 import { customRoleFrom, roleCore, roleSuggestions, statusOf } from "@/lib/entourage";
+import { youtubeId } from "@/lib/youtube";
+import { autoHiddenSections } from "@/lib/autoHidden";
 import type { InvitesSource } from "@/lib/content";
 import EntourageEditor from "./EntourageEditor";
 import InvitesTable from "./InvitesTable";
+import StoryEditor from "./StoryEditor";
 
 const NAV = [
-  ["couple", "Couple & Date"], ["layout", "Page Layout"], ["venues", "Ceremony & Reception"], ["photos", "Photos"], ["dress", "Dress Code"],
+  ["couple", "Couple & Date"], ["layout", "Page Layout"], ["venues", "Ceremony & Reception"], ["photos", "Photos & Video"], ["story", "Love Story"], ["dress", "Dress Code"],
   ["entourage", "Entourage"], ["invites", "Personal Invites"], ["messages", "Messages"], ["rsvp", "RSVP & Reminders"],
   ["gifts", "Gifts"], ["music", "Music"], ["responses", "RSVP Responses"],
 ] as const;
-const SHORT: Partial<Record<Tab, string>> = { layout: "Layout", venues: "Venues", invites: "Invites", rsvp: "RSVP", responses: "Responses" };
+const SHORT: Partial<Record<Tab, string>> = { photos: "Photos", layout: "Layout", venues: "Venues", invites: "Invites", rsvp: "RSVP", responses: "Responses" };
 type Tab = (typeof NAV)[number][0];
 
 // "2027-05-14T13:30:00+08:00" <-> "2027-05-14T13:30" for <input type="datetime-local">
@@ -107,7 +110,7 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl 
           <div className="db-brand">
             <span className="db-mono" style={{ WebkitMaskImage: `url("${c.monogramImage}")`, maskImage: `url("${c.monogramImage}")` }} />
             <div>
-              <strong>{c.groom} &amp; {c.bride}</strong>
+              <strong>{c.bride} &amp; {c.groom}</strong>
               <small className="db-desk-only">Invitation dashboard</small>
               <small className={`db-mob-status db-status-${dirty ? "dirty" : status.kind === "err" ? "err" : "ok"}`}>
                 {status.kind === "saving" ? "Saving…" : dirty ? "Unsaved changes" : "All changes saved"}
@@ -169,7 +172,7 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl 
               </Card>
               <Card title="Monogram">
                 <Grid>
-                  <PhotoPicker label="Monogram image" value={c.monogramImage} enabled={connected} keepPng maxEdge={1200}
+                  <PhotoPicker label="Monogram image" value={c.monogramImage} enabled={connected} keepPng maxEdge={1200} library={false}
                     onChange={(v) => up((d) => { d.monogramImage = v || "/monogram/monogram-web.png"; })}
                     hint="Transparent PNG with dark shapes. The site recolours it automatically." />
                   <div>
@@ -196,7 +199,7 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl 
           )}
 
           {tab === "layout" && (
-            <LayoutEditor order={c.layout?.order ?? []} hidden={c.layout?.hidden ?? []}
+            <LayoutEditor order={c.layout?.order ?? []} hidden={c.layout?.hidden ?? []} auto={autoHiddenSections(c)}
               onChange={(order, hidden) => up((d) => { d.layout = { order: [...order], hidden: [...hidden] }; })} />
           )}
 
@@ -210,7 +213,7 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl 
                     <Text label="Time" value={c[k].time} onChange={(v) => up((d) => { d[k].time = v; })} />
                     <Text label="Google Maps link" value={c[k].mapUrl} onChange={(v) => up((d) => { d[k].mapUrl = v; })} />
                   </Grid>
-                  <PhotoGrid label="Venue photos (slideshow)" items={c[k].images ?? []} enabled={connected}
+                  <PhotoGrid label="Venue photos (slideshow)" items={c[k].images ?? []} enabled={connected} prefer="landscape"
                     onChange={(v) => up((d) => { d[k].images = v; })} hint="Landscape photos work best. They wipe in one after another." />
                 </Card>
               ))}
@@ -238,6 +241,21 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl 
                   {(Object.keys(photoSlotInfo) as PhotoSlotKey[]).filter((k) => k !== "ceremony" && k !== "reception").map((k) => <SlotEditor key={k} c={c} slot={k} up={up} connected={connected} titled />)}
                 </div>
               </Card>
+              <Card title="Save the Date video">
+                <Text label="YouTube link" value={c.video?.url ?? ""} placeholder="https://youtu.be/…"
+                  onChange={(v) => up((d) => { d.video = { ...defaultWedding.video, ...d.video, url: v.trim() }; })}
+                  hint={!c.video?.url ? "Paste a YouTube link. Leave empty to hide the video section."
+                    : youtubeId(c.video.url) ? "✓ Video found. It appears right after the Save the Date calendar."
+                    : "This doesn’t look like a YouTube video link — the section stays hidden until it’s fixed."} />
+                <PhotoPicker label="Thumbnail (shown before the video plays)" value={c.video?.thumbnail ?? ""} enabled={connected} maxEdge={1920} prefer="landscape"
+                  onChange={(v) => up((d) => { d.video = { ...defaultWedding.video, ...d.video, thumbnail: v }; })}
+                  hint="A landscape photo works best. Leave empty to use YouTube’s own thumbnail." />
+              </Card>
+              <Card title="Save the Date slideshow">
+                <PhotoGrid label="Phone photos" items={c.photos.savedateSlides ?? []} enabled={connected} prefer="portrait"
+                  onChange={(v) => up((d) => { d.photos.savedateSlides = v; })}
+                  hint="Portrait photos that crossfade at the top of Save the Date on phones. Computers keep the Save the Date landscape photo. Leave empty to use the single Save the Date photo." />
+              </Card>
               <Card title="Gallery">
                 <PhotoGrid label="Gallery photos" items={c.photos.gallery} enabled={connected} onChange={(v) => up((d) => { d.photos.gallery = v; })}
                   hint="Shown in the “Our Story in Frames” section. Select several files at once to add them together." />
@@ -249,6 +267,20 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl 
             </Section>
           )}
 
+          {tab === "story" && (
+            <Section id="story" title="Love Story" desc="The timeline of chapters shown after the Save the Date video. Add, reorder or remove chapters, and change each photo.">
+              <Card title="Heading">
+                <Grid>
+                  <Text label="Small heading" value={c.loveStory.eyebrow} onChange={(v) => up((d) => { d.loveStory.eyebrow = v; })} />
+                  <Text label="Title" value={c.loveStory.title} onChange={(v) => up((d) => { d.loveStory.title = v; })} />
+                </Grid>
+                <Area label="Introduction" value={c.loveStory.intro} onChange={(v) => up((d) => { d.loveStory.intro = v; })} />
+              </Card>
+              <Card title="Chapters">
+                <StoryEditor items={c.loveStory.chapters} uploadsEnabled={connected} onChange={(v) => up((d) => { d.loveStory.chapters = v; })} />
+              </Card>
+            </Section>
+          )}
           {tab === "dress" && (
             <Section id="dress" title="Dress Code">
               <Card>
@@ -383,6 +415,16 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl 
                   </div>
                 )}
               </Card>
+              <Card title="Wedding playlist">
+                <p className="db-hint">Paste YouTube links of your favourite songs. Guests can play them from the <b>Playlist</b> section — the background song pauses while one plays and continues when they pause or stop. The section stays hidden until at least one valid link is added.</p>
+                <Area label="Intro" rows={2} value={c.playlist?.intro ?? ""} onChange={(v) => up((d) => { d.playlist = { ...defaultWedding.playlist, ...d.playlist, intro: v }; })} />
+                <ObjectList label="Songs" items={c.playlist?.songs ?? []} addLabel="Add song"
+                  onChange={(v) => up((d) => { d.playlist = { ...defaultWedding.playlist, ...d.playlist, songs: v }; })}
+                  make={() => ({ title: "", artist: "", url: "" })}
+                  titleOf={(it, i) => it.title || `Song ${i + 1}`}
+                  subOf={(it) => (!it.url ? "no link yet" : youtubeId(it.url) ? [it.artist, "✓ YouTube link"].filter(Boolean).join(" · ") : "⚠ not a YouTube link")}
+                  fields={[{ key: "title", label: "Song title" }, { key: "artist", label: "Artist" }, { key: "url", label: "YouTube link", wide: true }]} />
+              </Card>
             </Section>
           )}
 
@@ -393,7 +435,7 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl 
                 if (h.has(id)) h.delete(id); else h.add(id);
                 d.rsvp.hiddenWishes = [...h];
               })}
-              tables={c.seating?.tables ?? {}} couple={`${c.groom} & ${c.bride}`}
+              tables={c.seating?.tables ?? {}} couple={`${c.bride} & ${c.groom}`}
               onSetTable={(key, table) => up((d) => {
                 const t = { ...(d.seating?.tables ?? {}) };
                 if (table.trim()) t[key] = table; else delete t[key];
@@ -486,8 +528,8 @@ function SlotEditor({ c, slot, up, connected, titled }: {
     <div className="db-slot">
       {titled && <h4>{photoSlotInfo[slot]}</h4>}
       <Grid>
-        <PhotoPicker label="Phone (portrait)" value={s.m ?? ""} enabled={connected} maxEdge={1800} onChange={(v) => set("m", v)} />
-        <PhotoPicker label="Computer (landscape)" value={s.d ?? ""} enabled={connected} maxEdge={2400} onChange={(v) => set("d", v)} />
+        <PhotoPicker label="Phone (portrait)" value={s.m ?? ""} enabled={connected} maxEdge={1800} prefer="portrait" onChange={(v) => set("m", v)} />
+        <PhotoPicker label="Computer (landscape)" value={s.d ?? ""} enabled={connected} maxEdge={2400} prefer="landscape" onChange={(v) => set("d", v)} />
       </Grid>
     </div>
   );

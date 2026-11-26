@@ -20,7 +20,7 @@ export default function Invitation() {
       <div className="narrow" style={{ position: "relative" }}>
         <p className="eyebrow reveal">With Grateful Hearts</p>
         <div className="rule reveal" style={{ background: "var(--line)" }} />
-        <p className="invite-names reveal d1">{wedding.groomFull} <span className="amp">&amp;</span> {wedding.brideFull}</p>
+        <p className="invite-names reveal d1">{wedding.brideFull} <span className="amp">&amp;</span> {wedding.groomFull}</p>
         <p className="invite-text reveal d2">{wedding.invitation}</p>
       </div>
     </section>

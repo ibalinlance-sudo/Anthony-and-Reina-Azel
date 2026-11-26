@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "./icons";
 import { uploadFile } from "./upload";
+import { LibraryPicker } from "./Library";
 
 export function Section({ id, title, desc, children }: { id: string; title: string; desc?: string; children: React.ReactNode }) {
   return (
@@ -215,7 +216,7 @@ export function ObjectList<T extends object>({ label, items, onChange, fields, m
                       );
                       if (f.type === "color") return <ColorField key={f.key} label={f.label} value={String(v ?? "#000000")} onChange={(x) => set(i, f.key, x)} />;
                       if (f.type === "colors") return <div key={f.key} className={cls}><ColorList label={f.label} items={(v as string[]) ?? []} onChange={(x) => set(i, f.key, x)} /></div>;
-                      if (f.type === "photo") return <div key={f.key} className={cls}><PhotoPicker label={f.label} value={String(v ?? "")} onChange={(x) => set(i, f.key, x)} enabled={uploadsEnabled} keepPng /></div>;
+                      if (f.type === "photo") return <div key={f.key} className={cls}><PhotoPicker label={f.label} value={String(v ?? "")} onChange={(x) => set(i, f.key, x)} enabled={uploadsEnabled} keepPng prefer={f.key === "d" ? "landscape" : "portrait"} library={f.key !== "qr"} /></div>;
                       return <div key={f.key} className={cls}><Text label={f.label} value={String(v ?? "")} onChange={(x) => set(i, f.key, x)} suggestions={f.suggestions} hint={f.hint} /></div>;
                     })}
                   </div>
@@ -292,11 +293,14 @@ export function useUploader(enabled = true) {
   return { busy, err, run };
 }
 
-export function PhotoPicker({ label, value, onChange, enabled = true, keepPng, maxEdge, hint, accept = "image/*", audio }: {
+export function PhotoPicker({ label, value, onChange, enabled = true, keepPng, maxEdge, hint, accept = "image/*", audio, prefer, library = !audio }: {
   label: string; value: string; onChange: (v: string) => void; enabled?: boolean; keepPng?: boolean; maxEdge?: number; hint?: string; accept?: string; audio?: boolean;
+  prefer?: "portrait" | "landscape"; library?: boolean;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const { busy, err, run } = useUploader(enabled);
+  const [lib, setLib] = useState(false);
+  const closeLib = useCallback(() => setLib(false), []);
   return (
     <div className="db-field">
       <span className="db-label">{label}</span>
@@ -306,9 +310,11 @@ export function PhotoPicker({ label, value, onChange, enabled = true, keepPng, m
           {busy && <span className="db-photo-busy">Uploading…</span>}
         </div>
         <div className="db-photo-actions">
-          <button type="button" className="db-btn" disabled={busy} onClick={() => input.current?.click()}>{value ? "Replace" : "Upload"}</button>
+          {library && <button type="button" className="db-btn" disabled={busy} onClick={() => setLib(true)}>Choose from library</button>}
+          <button type="button" className={library ? "db-btn db-btn-ghost" : "db-btn"} disabled={busy} onClick={() => input.current?.click()}>{value ? "Upload new" : "Upload"}</button>
           {value && <button type="button" className="db-btn db-btn-ghost" onClick={() => onChange("")}>Remove</button>}
         </div>
+        {library && <LibraryPicker open={lib} onClose={closeLib} prefer={prefer} current={value} onPick={([src]) => onChange(src)} />}
         <input ref={input} type="file" accept={accept} hidden onChange={(e) => {
           const f = e.target.files?.[0];
           e.target.value = "";
@@ -321,13 +327,21 @@ export function PhotoPicker({ label, value, onChange, enabled = true, keepPng, m
   );
 }
 
-export function PhotoGrid({ label, items, onChange, enabled = true, fixed, hint }: {
-  label: string; items: string[]; onChange: (v: string[]) => void; enabled?: boolean; fixed?: boolean; hint?: string;
+export function PhotoGrid({ label, items, onChange, enabled = true, fixed, hint, prefer }: {
+  label: string; items: string[]; onChange: (v: string[]) => void; enabled?: boolean; fixed?: boolean; hint?: string; prefer?: "portrait" | "landscape";
 }) {
   const input = useRef<HTMLInputElement>(null);
   const replaceAt = useRef<number | null>(null);
   const { busy, err, run } = useUploader(enabled);
   const [progress, setProgress] = useState("");
+  // library: "add" picks several to append; "replace" picks one for the slot in replaceAt
+  const [lib, setLib] = useState<"add" | "replace" | null>(null);
+  const closeLib = useCallback(() => setLib(null), []);
+  const onLibPick = (srcs: string[]) => {
+    const at = replaceAt.current;
+    if (lib === "replace" && at !== null) onChange(items.map((x, i) => (i === at ? srcs[0] : x)));
+    else onChange([...items, ...srcs]);
+  };
 
   const onFiles = (files: File[]) => run(async () => {
     const at = replaceAt.current;
@@ -358,7 +372,7 @@ export function PhotoGrid({ label, items, onChange, enabled = true, fixed, hint 
               <span className="db-rowtools">
                 {!fixed && <button type="button" onClick={() => onChange(move(items, i, -1))} disabled={i === 0} aria-label="Move earlier" title="Move earlier"><Icon name="left" size={16} /></button>}
                 {!fixed && <button type="button" onClick={() => onChange(move(items, i, 1))} disabled={i === items.length - 1} aria-label="Move later" title="Move later"><Icon name="right" size={16} /></button>}
-                <button type="button" onClick={() => { replaceAt.current = i; input.current?.click(); }} aria-label="Replace" title="Replace"><Icon name="replace" size={16} /></button>
+                <button type="button" onClick={() => { replaceAt.current = i; setLib("replace"); }} aria-label="Replace" title="Replace"><Icon name="replace" size={16} /></button>
                 {!fixed && <button type="button" className="db-danger" onClick={() => window.confirm("Remove this photo?") && onChange(items.filter((_, k) => k !== i))} aria-label="Remove" title="Remove"><Icon name="trash" size={16} /></button>}
               </span>
             </figcaption>
@@ -366,10 +380,18 @@ export function PhotoGrid({ label, items, onChange, enabled = true, fixed, hint 
         ))}
         {!fixed && (
           <button type="button" className="db-pitem db-padd" disabled={busy} onClick={() => { replaceAt.current = null; input.current?.click(); }}>
-            {busy ? `Uploading ${progress}` : "+ Add photos"}
+            {busy ? `Uploading ${progress}` : "+ Upload photos"}
+          </button>
+        )}
+        {!fixed && (
+          <button type="button" className="db-pitem db-padd" disabled={busy} onClick={() => { replaceAt.current = null; setLib("add"); }}>
+            + Choose from library
           </button>
         )}
       </div>
+      <LibraryPicker open={lib !== null} onClose={closeLib} prefer={prefer} multiple={lib === "add"}
+        current={lib === "replace" && replaceAt.current !== null ? items[replaceAt.current] : undefined}
+        onPick={onLibPick} onUpload={lib === "replace" ? () => input.current?.click() : undefined} />
       <input ref={input} type="file" accept="image/*" multiple={!fixed} hidden onChange={(e) => {
         const files = Array.from(e.target.files ?? []);
         e.target.value = "";

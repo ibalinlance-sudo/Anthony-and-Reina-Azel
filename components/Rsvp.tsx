@@ -125,6 +125,9 @@ function RsvpModal({ deadline, maxGuests, defaultName, onClose }: { deadline: st
               <Monogram />
               <h3 id="rm-title" className="rm-title">Will you join us?</h3>
               <p className="rm-eyebrow">Kindly reply by {deadline}</p>
+              <span className="rm-sprig" aria-hidden>
+                <svg viewBox="0 0 64 12"><path d="M0 6h24M40 6h24" /><path d="M32 1c-3 2-4 4-4 5s1 3 4 5c3-2 4-4 4-5s-1-3-4-5z" /></svg>
+              </span>
             </header>
 
             <div className="rm-body">

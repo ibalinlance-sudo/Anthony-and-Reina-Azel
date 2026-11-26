@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useState } from "react";
 import { weddingParts, googleCalendarUrl, downloadIcs, weekdayOf } from "@/lib/date";
 import Photo from "./Photo";
 import { useWedding } from "./WeddingProvider";
@@ -6,6 +7,7 @@ import { IconCalendar } from "./Icons";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const DOW = ["S", "M", "T", "W", "T", "F", "S"];
+const SLIDE_MS = 5500;
 
 export default function SaveTheDate() {
   const wedding = useWedding();
@@ -23,17 +25,35 @@ export default function SaveTheDate() {
     return { n, muted: false };
   });
 
+  // phones: crossfade through the Save the Date slides (computers keep the landscape photo)
+  const slides = (wedding.photos.savedateSlides ?? []).filter(Boolean);
+  const [slide, setSlide] = useState(0);
+  useEffect(() => {
+    if (slides.length < 2) return;
+    const id = setInterval(() => setSlide((i) => (i + 1) % slides.length), SLIDE_MS);
+    return () => clearInterval(id);
+  }, [slides.length]);
+  const alt = `${wedding.bride} and ${wedding.groom}`;
+
   return (
-    <section id="save-the-date" className="savedate">
+    <section id="save-the-date" className={`savedate ${slides.length ? "has-slides" : ""}`}>
       <div className="sd-photo">
-        <div className="bg-photo"><Photo name="savedate" alt={`${wedding.groom} and ${wedding.bride} on the beach`} /></div>
+        <div className="bg-photo sd-static"><Photo name="savedate" alt={alt} /></div>
+        {slides.length > 0 && (
+          <div className="bg-photo sd-slides" style={{ "--slide-ms": `${SLIDE_MS}ms` } as React.CSSProperties}>
+            {slides.map((src, i) => (
+              <img key={src + i} className={i === slide % slides.length ? "on" : ""} src={src} alt={i === slide % slides.length ? alt : ""}
+                loading="lazy" decoding="async" />
+            ))}
+          </div>
+        )}
         <div className="shade" />
       </div>
 
       <div className="sd-card reveal">
         <div className="sd-paper">
           <p className="sd-title">Save the Date</p>
-          <p className="sd-sub">for the wedding of {wedding.groom} &amp; {wedding.bride}</p>
+          <p className="sd-sub">for the wedding of {wedding.bride} &amp; {wedding.groom}</p>
 
           <div className="sd-date" aria-label={`${weekdayOf(wedding)}, ${MONTHS[month]} ${day}, ${year}`}>
             <span className="sd-month">{MONTHS[month]}</span>

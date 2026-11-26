@@ -12,7 +12,7 @@ const abs = (u: string) => new URL(u, siteUrl).toString();
 /** The link preview (Messenger, Viber, WhatsApp, Telegram, iMessage…) for the site, or for one guest's personal link. */
 export function shareMeta(w: Wedding, to?: string | null): Metadata {
   const img = w.meta.image || w.photos.slots.hero.d || w.photos.slots.hero.m;
-  const couple = `${w.groom} & ${w.bride}`;
+  const couple = `${w.bride} & ${w.groom}`;
   const invite = findInvite(w, to ?? null);
   const nick = invite ? invite.nickname.trim() || invite.name.trim().split(/\s+/)[0] : "";
 

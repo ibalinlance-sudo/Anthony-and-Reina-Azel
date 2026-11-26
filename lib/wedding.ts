@@ -4,21 +4,22 @@ import { DEFAULT_ORDER } from "./sections";
 // ─────────────────────────────────────────────────────────────
 
 export const defaultWedding = {
-  groom: "Chan",
-  bride: "Pia",
-  groomFull: "Christian Ortua",
-  brideFull: "Pia Klariz Padilla",
-  monogram: ["C", "P"] as [string, string],
-  monogramImage: "/monogram/monogram-web.png", // transparent PNG, dark shapes
-  hashtag: "#ChanAndPia2027", // TODO: confirm the couple's hashtag
+  // The site shows the bride first: "Cath & Gener"
+  groom: "Gener",
+  bride: "Cath",
+  groomFull: "Gener", // TODO: full names for the invitation card
+  brideFull: "Cath",
+  monogram: ["C", "G"] as [string, string],
+  monogramImage: "/monogram/monogram-web.png", // transparent PNG, dark shapes (made from monogram.png)
+  hashtag: "#CATHchuredbyGENER",
 
   // ISO date with Philippine timezone offset (+08:00) — ceremony start
-  dateISO: "2027-05-14T13:30:00+08:00",
-  dateLabel: "May 14, 2027",
+  dateISO: "2027-01-17T12:30:00+08:00",
+  dateLabel: "January 17, 2027",
 
   meta: {
-    title: "Chan & Pia · May 14, 2027",
-    description: "You are cordially invited to celebrate the wedding of Chan & Pia.",
+    title: "Cath & Gener · January 17, 2027",
+    description: "You are cordially invited to celebrate the wedding of Cath & Gener.",
     // link preview shown in Messenger, Viber, WhatsApp, iMessage… (1200×630)
     image: "/og/save-the-date.jpg",
   },
@@ -29,63 +30,84 @@ export const defaultWedding = {
 
   ceremony: {
     label: "Ceremony",
-    name: "Santuario di San Paolo",
-    address: "Diocese of Novaliches",
-    time: "1:30 PM",
+    name: "St. Therese of the Child Jesus Parish",
+    address: "Santo Tomas-Lipa Rd, Talisay, Lipa City, 4217 Batangas, Philippines",
+    time: "12:30 PM",
     image: "ceremony",
-    images: ["/images/venue/ceremony-3.webp", "/images/venue/ceremony-2.webp", "/images/venue/ceremony-1.webp"] as string[],
-    mapUrl: "https://maps.app.goo.gl/6DMvTo9TzQ84hB1cA",
+    images: ["/images/details/ceremony.jpg", "/images/details/ceremony2.jpg", "/images/details/ceremony3.png"] as string[],
+    mapUrl: "https://maps.app.goo.gl/YEJnsqiBcKgKbgqx8",
   },
   reception: {
     label: "Reception",
-    name: "Casa Beatriz Events and Resort Place",
-    address: "",
-    time: "To follow after the ceremony",
+    name: "RML Garden Resort and Pavilion",
+    address: "Lipa City, Batangas, Philippines",
+    time: "Immediately follows the ceremony",
     image: "reception",
-    images: ["/images/venue/reception-2.webp", "/images/venue/reception-3.webp", "/images/venue/reception-1.webp"] as string[],
-    mapUrl: "https://maps.app.goo.gl/xvPDxJtCWRQgQ5nK7",
+    images: ["/images/details/reception.png", "/images/details/reception2.png", "/images/details/reception3.jpg"] as string[],
+    mapUrl: "https://maps.app.goo.gl/Mps1cFuqhrH9KUAj8",
+  },
+
+  // Save the Date film (YouTube), shown right after the calendar. Paste any YouTube link in the dashboard.
+  // thumbnail: picture shown before playing (empty = YouTube's own thumbnail)
+  video: {
+    url: "https://youtu.be/nH8F-T9XVC4?si=H54xaErzBrUi-nN7",
+    thumbnail: "/images/landscape/couples%20(14).webp",
+    eyebrow: "A little film for you",
+    title: "Save the Date",
+  },
+
+  // Love story timeline (after the video). Each chapter: when, title, text and a photo. Edit in the dashboard.
+  loveStory: {
+    eyebrow: "How it all began",
+    title: "Our Love Story",
+    intro: "Every love story is beautiful, but ours is our favorite. Here are a few of the chapters that led us to forever.",
+    chapters: [
+      { when: "Once upon a time", title: "The Day We Met", image: "/images/portrait/couples%20(17).webp",
+        text: "It began on an ordinary day that turned out to be anything but. A simple hello, a shared laugh, and a conversation that neither of us wanted to end." },
+      { when: "Not long after", title: "Our First Date", image: "/images/portrait/couples%20(19).webp",
+        text: "Nervous smiles, good food and hours that felt like minutes. By the end of the night we both knew this was the start of something special." },
+      { when: "Through the years", title: "Growing Together", image: "/images/portrait/couples%20(20).webp",
+        text: "Adventures and quiet days, challenges and celebrations — through every season we learned that home is wherever we are together." },
+      { when: "One unforgettable day", title: "The Question", image: "/images/portrait/couples%20(25).webp",
+        text: "With a full heart and a little trembling, one question was asked — and the answer was the easiest “yes” ever spoken." },
+      { when: "January 17, 2027", title: "Forever Begins", image: "/images/portrait/couples%20(27).webp",
+        text: "Now we begin our greatest chapter yet, and we would love for you to be there as we say “I do.”" },
+    ] as StoryChapter[],
   },
 
   // Order of the day (edit times in the dashboard)
   schedule: [
-    { time: "1:00 PM", label: "Guest Arrival", note: "Kindly be seated by 1:15 PM" },
-    { time: "1:30 PM", label: "Wedding Ceremony", note: "Santuario di San Paolo" },
-    { time: "2:45 PM", label: "Photos", note: "Family, entourage & friends" },
-    { time: "4:00 PM", label: "Cocktails", note: "Casa Beatriz" },
-    { time: "5:00 PM", label: "Reception", note: "Dinner, toasts & first dance" },
-    { time: "9:00 PM", label: "Send-off", note: "One last cheer for the newlyweds" },
+    { time: "12:30 PM", label: "Wedding Ceremony", note: "Parish of St. Therese of the Child Jesus" },
+    { time: "2:00 PM", label: "Photo Session" },
+    { time: "3:00 PM", label: "Cocktail Hour", note: "RML Garden Resort and Pavilion" },
+    { time: "5:30 PM", label: "Dinner Reception" },
+    { time: "7:00 PM", label: "End of Program" },
   ] as { time: string; label: string; note?: string }[],
 
   // Color motif
   motif: [
-    { name: "Warm Ivory", hex: "#F5F0E8" },
-    { name: "Dark Burgundy", hex: "#511D29" },
-    { name: "Soft Black", hex: "#181818" },
-    { name: "Muted Champagne", hex: "#C5AA83" },
+    { name: "Olive Green", hex: "#9DA261" },
+    { name: "Blush Pink", hex: "#E7B0AA" },
+    { name: "Dusty Rose", hex: "#C37A80" },
+    { name: "Wine", hex: "#5A1D2A" },
   ],
 
   dressCode: {
     intro:
-      "Help us create a beautifully cohesive celebration. Our color motif is warm ivory, dark burgundy, soft black and muted champagne — here's the attire guide for each group.",
+      "Attire: Semi Formal / Formal. To our guests, while we truly appreciate your personal style, we kindly request for you to wear semi formal/formal attire in these color shades. We can’t wait to see you!",
     groups: [
       {
         title: "Principal Sponsors",
-        gentlemen: "Barong Tagalog with black slacks",
-        ladies: "Long gown or Filipiniana in muted champagne",
-        colors: ["#C5AA83", "#F5F0E8"],
-      },
-      {
-        title: "Entourage",
-        gentlemen: "Black suit with burgundy accent",
-        ladies: "Floor-length dress in dark burgundy",
-        colors: ["#511D29", "#181818"],
+        gentlemen: "Ninongs — Black suit and pants",
+        ladies: "Ninangs — Neutral color gown",
+        colors: ["#181818", "#D8C7B5", "#B9A38E"],
       },
       {
         title: "Guests",
-        gentlemen: "Long sleeves or suit in soft black, burgundy or champagne",
-        ladies: "Semi-formal dress in burgundy, champagne or soft black",
-        colors: ["#511D29", "#181818", "#C5AA83"],
-        note: "Kindly avoid wearing white and bright colors.",
+        gentlemen: "Semi formal / formal attire in our color shades",
+        ladies: "Semi formal / formal attire in our color shades",
+        colors: ["#9DA261", "#E7B0AA", "#C37A80", "#5A1D2A"],
+        note: "Please do not wear white.",
       },
     ],
   },
@@ -123,9 +145,10 @@ export const defaultWedding = {
     "We invite you to join us as we receive the blessing of God on our marriage and share the joy of this beautiful beginning of our life together.",
 
   rsvp: {
-    deadline: "April 14, 2027", // TODO: confirm RSVP deadline
+    deadline: "December 17, 2026", // TODO: confirm RSVP deadline with the couple
+    // "A note on guests"
     message:
-      "If we don't receive your response by the deadline, we'll unfortunately have to mark you as unable to attend.",
+      "We can’t wait to celebrate with you! Please note that we are unable to extend invitations beyond those listed due to limited seating. Thank you for understanding!",
     maxGuests: 2,
     // wishes wall below the RSVP: guests' messages, newest first
     showWishes: true,
@@ -163,12 +186,27 @@ export const defaultWedding = {
 
   gifts: {
     intro:
-      "Should you wish to bless us further, a monetary gift in cash or through fund transfer would be sincerely appreciated as we begin this new chapter together.",
+      "With all that we have, we’ve been truly blessed.\nYour presence and prayers are all that we request.\nBut if you desire to give nonetheless,\na monetary gift would help us build our future together.",
     // TODO: replace with the couple's real accounts and QR images
     accounts: [
-      { bank: "Bank", accountName: "Pia Klariz Padilla", accountNumber: "To follow", qr: "" },
-      { bank: "GCash", accountName: "Christian Ortua", accountNumber: "To follow", qr: "" },
+      { bank: "Bank", accountName: "To follow", accountNumber: "To follow", qr: "" },
+      { bank: "GCash", accountName: "To follow", accountNumber: "To follow", qr: "" },
     ],
+  },
+
+  // Wedding playlist: a few favourite songs (YouTube links). Playing one pauses the background song; pausing or
+  // stopping the playlist lets the background song carry on. The section hides itself until a valid link is added.
+  playlist: {
+    intro: "A few of the songs that carried us here. Press play — the background music will wait for you.",
+    songs: [] as { title: string; artist: string; url: string }[],
+  },
+
+  // Snap & Share: page QR, share buttons and guest photo uploads (saved privately to a "Guest Photos" Drive folder).
+  // albumUrl (optional): a shared album link (Google Photos / Drive) shown as "Open the shared album".
+  snap: {
+    intro: "Scan to open our invitation, share it with family and friends, and send us the photos you take on our day.",
+    albumUrl: "",
+    uploads: true,
   },
 
   // Page layout: order of the sections between the hero and the footer, and which are switched off.
@@ -189,19 +227,26 @@ export const defaultWedding = {
       entourage: { m: "/images/entourage-m.webp", d: "/images/entourage-d.webp" },
       rsvp: { m: "/images/rsvp-m.webp", d: "/images/rsvp-d.webp" },
       thanks: { m: "/images/thanks-m.webp", d: "/images/thanks-d.webp" },
-      card: { d: "/images/loader-d.webp" },
+      card: { d: "/images/landscape/couples%20(24).webp" },
     } as Record<PhotoSlotKey, PhotoSlot>,
+    // Save the Date top photo on phones: crossfades through these portrait photos (empty = use the slot above)
+    savedateSlides: [
+      "/images/portrait/couples%20(15).webp",
+      "/images/portrait/couples%20(14).webp",
+      "/images/portrait/couples%20(30).webp",
+    ] as string[],
     gallery: [
       "/images/g1-m.webp", "/images/g2-d.webp", "/images/g3-m.webp", "/images/g4-d.webp",
       "/images/g5-m.webp", "/images/g6-d.webp", "/images/g7-m.webp", "/images/g8-d.webp",
       "/images/g9-m.webp", "/images/g10-d.webp", "/images/g11-m.webp", "/images/g12-d.webp",
     ] as string[],
-    // hero background slideshow (crossfades in a loop); phone = portrait, computer = landscape
+    // hero background slideshow (crossfades in a loop); phone = portrait, computer = landscape.
+    // Photos used in Save the Date are skipped automatically (components/Hero.tsx).
     heroSlides: [
-      { m: "/images/hero-m.webp", d: "/images/hero-d.webp" },
+      { m: "/images/portrait/couples%20(11).webp", d: "/images/hero-d.webp" },
       { m: "/images/g1-m.webp", d: "/images/g2-d.webp" },
       { m: "/images/g3-m.webp", d: "/images/g4-d.webp" },
-      { m: "/images/g5-m.webp", d: "/images/g6-d.webp" },
+      { m: "/images/portrait/couples%20(16).webp", d: "/images/g6-d.webp" },
       { m: "/images/g7-m.webp", d: "/images/g8-d.webp" },
     ] as { m?: string; d?: string }[],
     // opening-screen collage: exactly 12 prints (positions are fixed in CSS .c1 … .c12)
@@ -210,6 +255,10 @@ export const defaultWedding = {
 };
 
 export type PhotoSlot = { m?: string; d?: string };
+export type StoryChapter = { when: string; title: string; text: string; image: string; side?: "auto" | "left" | "right" };
+/** Which side a chapter's photo sits on: alternating, unless the chapter sets it. */
+export const photoSide = (c: StoryChapter, i: number): "left" | "right" =>
+  c.side === "left" || c.side === "right" ? c.side : i % 2 ? "right" : "left";
 export type InviteStatus = "pending" | "approved" | "declined";
 export type CustomRole = { label: string; ask: string };
 export type Invite = { name: string; nickname: string; role: string; status?: InviteStatus; respondedAt?: string };

@@ -68,6 +68,7 @@ function doPost(e) {
   switch (d.action) {
     case 'saveContent': return json(writeContent(d.content));
     case 'upload':      return json(upload(d));
+    case 'guestUpload': return json(guestUpload(d));
     case 'rsvps':       return json({ ok: true, rows: readRsvps() });
     case 'saveInvites': return json(writeInvites(d.invites, d.loaded));
     default:            return json({ ok: false, error: 'Unknown action' });
@@ -127,6 +128,26 @@ function upload(d) {
   var file = DriveApp.getFolderById(folderId).createFile(blob);
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); // the website loads it by link
   return { ok: true, id: file.getId() };
+}
+
+// Photos guests send from the site's "Snap & Share" section. Kept private (not shared by link) in a
+// "Guest Photos" subfolder of the photo folder, so only the couple sees them in Drive.
+function guestUpload(d) {
+  var allowed = ['image/jpeg', 'image/png', 'image/webp'];
+  if (allowed.indexOf(d.mimeType) === -1) return { ok: false, error: 'File type not allowed' };
+  var props = PropertiesService.getScriptProperties();
+  var folderId = props.getProperty('GUEST_FOLDER_ID');
+  var folder = null;
+  if (folderId) { try { folder = DriveApp.getFolderById(folderId); } catch (err) { folder = null; } }
+  if (!folder) {
+    var parentId = props.getProperty('PHOTO_FOLDER_ID');
+    if (!parentId) return { ok: false, error: 'Run setup() first' };
+    folder = DriveApp.getFolderById(parentId).createFolder('Guest Photos');
+    props.setProperty('GUEST_FOLDER_ID', folder.getId());
+  }
+  var blob = Utilities.newBlob(Utilities.base64Decode(d.data), d.mimeType, String(d.name || 'guest photo').slice(0, 150));
+  folder.createFile(blob);
+  return { ok: true };
 }
 
 /* ───────── RSVP ───────── */
@@ -236,9 +257,12 @@ function slugify(s) {
   return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
+// Typed by hand in the sheet: "Approved", " approved ", "Yes", "Accepted", "Confirmed" all count as approved.
 function toStatus(v) {
-  v = String(v || '').toLowerCase();
-  return v === 'approved' || v === 'declined' ? v : 'pending';
+  v = String(v || '').trim().toLowerCase();
+  if (/^(approved?|yes|y|accepted?|confirmed?|going|attending)$/.test(v)) return 'approved';
+  if (/^(declined?|no|n|rejected?|not going|regrets?)$/.test(v)) return 'declined';
+  return 'pending';
 }
 
 function asIso(v) {

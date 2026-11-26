@@ -6,7 +6,7 @@ import { useWedding, usePhotoSlot } from "./WeddingProvider";
 const SLIDE_MS = 5000;
 
 /** Crisp SVG QR code (one path, burgundy on white). */
-function QR({ value, label }: { value: string; label: string }) {
+export function QR({ value, label }: { value: string; label: string }) {
   const { d, size } = useMemo(() => {
     const qr = qrcode(0, "M");
     qr.addData(value);

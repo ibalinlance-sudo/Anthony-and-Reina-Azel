@@ -17,10 +17,10 @@ export default function Footer() {
   return (
     <footer className="footer">
       <div className="footer-main">
-        <Monogram />
-        <p className="footer-names">{wedding.groom} <span>&amp;</span> {wedding.bride}</p>
-        <p className="footer-date"><span>{wedding.dateLabel}</span><i>·</i><span>{wedding.ceremony.name}</span></p>
-        <p className="footer-hash">{wedding.hashtag}</p>
+        <span className="footer-seal"><Monogram /></span>
+        <p className="footer-names">{wedding.bride} <span>&amp;</span> {wedding.groom}</p>
+        <p className="footer-date"><span>{wedding.dateLabel}</span><i aria-hidden /><span>{wedding.ceremony.name}</span></p>
+        {wedding.hashtag && <p className="footer-hash">{wedding.hashtag}</p>}
 
         <nav className="footer-links" aria-label="Sections">
           {links.map(([l, id]) => <a key={id} href={`#${id}`}>{l}</a>)}
@@ -34,10 +34,9 @@ export default function Footer() {
       <div className="footer-bottom">
         <p className="footer-love">Made with love · {year}</p>
         <p className="footer-credit">
-          Developed by <a href={DEV.url} target="_blank" rel="noopener noreferrer">{DEV.name}</a>
-        </p>
-        <p className="footer-credit">
-          Want a website like this? Visit <a href={STUDIO.url} target="_blank" rel="noopener noreferrer">{STUDIO.name}</a>
+          <span>Developed by <a href={DEV.url} target="_blank" rel="noopener noreferrer">{DEV.name}</a></span>
+          <i aria-hidden />
+          <span>Want a website like this? <a href={STUDIO.url} target="_blank" rel="noopener noreferrer">{STUDIO.name}</a></span>
         </p>
       </div>
     </footer>

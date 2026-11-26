@@ -21,7 +21,7 @@ function eventRange(w: Wedding) {
   return { start, end };
 }
 
-const eventTitle = (w: Wedding) => `${w.groom} & ${w.bride}'s Wedding`;
+const eventTitle = (w: Wedding) => `${w.bride} & ${w.groom}'s Wedding`;
 const eventDetails = (w: Wedding) =>
   `Ceremony: ${w.ceremony.name}, ${w.ceremony.address} (${w.ceremony.time})\nReception: ${w.reception.name}${w.reception.address ? ", " + w.reception.address : ""} (${w.reception.time})`;
 

@@ -20,8 +20,12 @@ export const GROUPS: { key: Group; label: string; add: string }[] = [
 ];
 
 export const STATUS_LABEL: Record<InviteStatus, string> = { pending: "Pending", approved: "Approved", declined: "Declined" };
-export const statusOf = (i: Pick<Invite, "status">): InviteStatus =>
-  i.status === "approved" || i.status === "declined" ? i.status : "pending";
+export const statusOf = (i: Pick<Invite, "status">): InviteStatus => {
+  const v = String(i.status ?? "").trim().toLowerCase();
+  if (/^(approved?|yes|y|accepted?|confirmed?|going|attending)$/.test(v)) return "approved";
+  if (/^(declined?|no|n|rejected?|not going|regrets?)$/.test(v)) return "declined";
+  return "pending";
+};
 
 const title = (s: string) => s.replace(/\b\w/g, (c) => c.toUpperCase());
 
@@ -97,7 +101,7 @@ export function groupInvites(invites: Invite[], custom: CustomRole[] = [], keep:
 }
 
 /** What the site's Entourage section shows: approved people only. */
-export const approvedEntourage = (invites: Invite[], custom: CustomRole[] = []) =>
+export const siteEntourage = (invites: Invite[], custom: CustomRole[] = []) =>
   groupInvites(invites, custom, (i) => statusOf(i) === "approved" && !!i.name.trim());
 
 /** The custom-role members split by role, in the order the roles are listed in the dashboard. */

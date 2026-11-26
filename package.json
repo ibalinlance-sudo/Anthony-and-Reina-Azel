@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "images": "node scripts/optimize-images.mjs"
+    "images": "node scripts/optimize-images.mjs",
+    "images:webp": "node scripts/images-webp.mjs"
   },
   "dependencies": {
     "next": "15.5.29",

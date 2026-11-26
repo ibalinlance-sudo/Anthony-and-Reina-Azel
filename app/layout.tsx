@@ -10,7 +10,7 @@ const script = Pinyon_Script({ subsets: ["latin"], weight: "400", variable: "--f
 
 export async function generateMetadata(): Promise<Metadata> {
   const w = await getContent();
-  return { metadataBase: new URL(siteUrl), applicationName: `${w.groom} & ${w.bride}`, ...shareMeta(w) };
+  return { metadataBase: new URL(siteUrl), applicationName: `${w.bride} & ${w.groom}`, ...shareMeta(w) };
 }
 
 export const viewport: Viewport = { themeColor: "#511d29", width: "device-width", initialScale: 1 };

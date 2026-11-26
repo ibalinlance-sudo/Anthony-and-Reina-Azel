@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useWedding, useHiddenSections } from "./WeddingProvider";
 import { weddingDate, weekdayOf } from "@/lib/date";
-import Monogram from "./Monogram";
+import type { PhotoSlot } from "@/lib/wedding";
 
 const SLIDE_MS = 6500;
 
@@ -19,8 +19,13 @@ export default function Hero() {
   const [play, setPlay] = useState(false);
   const [slide, setSlide] = useState(0);
 
-  // slideshow photos; falls back to the single hero photo
-  const slides = (wedding.photos.heroSlides ?? []).filter((s) => s.m || s.d);
+  // slideshow photos, minus anything shown in Save the Date; falls back to the single hero photo
+  const key = (u?: string) => { try { return u ? decodeURI(u) : ""; } catch { return u ?? ""; } };
+  const sd = wedding.photos.slots.savedate ?? {};
+  const taken = new Set([...(wedding.photos.savedateSlides ?? []), sd.m, sd.d].filter(Boolean).map(key));
+  const slides = (wedding.photos.heroSlides ?? [])
+    .map((s): PhotoSlot => ({ m: taken.has(key(s.m)) ? undefined : s.m, d: taken.has(key(s.d)) ? undefined : s.d }))
+    .filter((s) => s.m || s.d);
   if (!slides.length) slides.push(wedding.photos.slots.hero ?? {});
 
   useEffect(() => {
@@ -72,7 +77,7 @@ export default function Hero() {
         {slides.map((s, i) => (
           <picture key={i} className={`hero-slide ${i === slide ? "on" : ""}`}>
             {s.m && s.d && <source media="(min-width: 760px)" srcSet={s.d} />}
-            <img src={s.m ?? s.d} alt={i === 0 ? `${wedding.groom} and ${wedding.bride}` : ""}
+            <img src={s.m ?? s.d} alt={i === 0 ? `${wedding.bride} and ${wedding.groom}` : ""}
               loading={i < 2 ? "eager" : "lazy"} decoding="async" fetchPriority={i === 0 ? "high" : "auto"} />
           </picture>
         ))}
@@ -81,11 +86,14 @@ export default function Hero() {
 
       <div className="hero-inner">
         <p className="hero-eyebrow">We&rsquo;re getting married!</p>
-        <Monogram />
-        <h1>{wedding.groom} <span className="amp">&amp;</span> {wedding.bride}</h1>
+        <h1>{wedding.bride} <span className="amp">&amp;</span> {wedding.groom}</h1>
 
         <p className="hero-date">{weekdayOf(wedding)}, {wedding.dateLabel}</p>
-        <p className="hero-meta">{wedding.ceremony.time} <span>·</span> {wedding.ceremony.name}</p>
+        <p className="hero-meta">
+          <span className="hm-time">{wedding.ceremony.time}</span>
+          <span className="hm-dot">·</span>
+          <span className="hm-venue">{wedding.ceremony.name}</span>
+        </p>
 
         {t?.done ? (
           <p className="hero-today">Today, we say &ldquo;I do&rdquo;</p>

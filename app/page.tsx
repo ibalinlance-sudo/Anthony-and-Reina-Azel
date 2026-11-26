@@ -3,10 +3,14 @@ import Opening from "@/components/Opening";
 import Hero from "@/components/Hero";
 import PersonalLetter from "@/components/PersonalLetter";
 import SaveTheDate from "@/components/SaveTheDate";
+import SaveTheDateVideo from "@/components/SaveTheDateVideo";
+import LoveStory from "@/components/LoveStory";
 import Venues from "@/components/Venues";
 import DressCode from "@/components/DressCode";
 import Entourage from "@/components/Entourage";
 import Gallery from "@/components/Gallery";
+import SnapShare from "@/components/SnapShare";
+import Playlist from "@/components/Playlist";
 import Invitation from "@/components/Invitation";
 import Rsvp from "@/components/Rsvp";
 import Wishes from "@/components/Wishes";
@@ -18,7 +22,7 @@ import RevealObserver from "@/components/RevealObserver";
 import { WeddingProvider } from "@/components/WeddingProvider";
 import { getContent } from "@/lib/content";
 import { normalizeOrder, type SectionKey } from "@/lib/sections";
-import { approvedEntourage } from "@/lib/entourage";
+import { autoHiddenSections } from "@/lib/autoHidden";
 import { shareMeta } from "@/lib/seo";
 import type { Metadata } from "next";
 
@@ -32,10 +36,14 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 const BLOCKS: Record<SectionKey, () => React.ReactNode> = {
   letter: () => <PersonalLetter />,
   savedate: () => <SaveTheDate />,
+  video: () => <SaveTheDateVideo />,
+  story: () => <LoveStory />,
   venues: () => <Venues />,
   dresscode: () => <DressCode />,
   entourage: () => <Entourage />,
   gallery: () => <Gallery />,
+  snap: () => <SnapShare />,
+  playlist: () => <Playlist />,
   invitation: () => <Invitation />,
   rsvp: () => <Rsvp />,
   wishes: () => <Wishes />,
@@ -46,9 +54,8 @@ const BLOCKS: Record<SectionKey, () => React.ReactNode> = {
 
 export default async function Page() {
   const loaded = await getContent();
-  const hidden = new Set(loaded.layout?.hidden ?? []);
-  // the Entourage shows only approved people; until someone says yes, drop it (and its menu link)
-  if (!Object.values(approvedEntourage(loaded.invites, loaded.customRoles)).some((l) => l.length)) hidden.add("entourage");
+  // switched off in the dashboard, plus sections with nothing to show yet (no video link, no songs, no chapters, no entourage)
+  const hidden = new Set([...(loaded.layout?.hidden ?? []), ...Object.keys(autoHiddenSections(loaded))]);
   const content = { ...loaded, layout: { order: loaded.layout?.order ?? [], hidden: [...hidden] } };
   const order = normalizeOrder(content.layout?.order).filter((k) => !hidden.has(k));
   return (
