@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import qrcode from "qrcode-generator";
 import { useWedding, usePhotoSlot } from "./WeddingProvider";
 
@@ -51,7 +52,10 @@ function VenueSlides({ images, alt, delay }: { images: string[]; alt: string; de
   return (
     <div ref={ref} className="venue-photo" onClick={() => n > 1 && next()}>
       {images.map((src, i) => (
-        <img key={src + i} src={src} alt={i === 0 ? alt : ""} loading="lazy" decoding="async"
+        // Resized, modern-format copies (the originals are up to 1.7 MB PNGs) fetched up front, so every
+        // slide is already in memory when the crossfade reaches it. Uploaded/remote photos pass through untouched.
+        <Image key={src + i} src={src} alt={i === 0 ? alt : ""} fill sizes="(min-width: 820px) 470px, 100vw" quality={78}
+          loading="eager" fetchPriority={i === 0 ? "auto" : "low"} unoptimized={!src.startsWith("/")}
           className={i === idx ? "on" : i === prev ? "prev" : ""} />
       ))}
     </div>

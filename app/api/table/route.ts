@@ -1,11 +1,16 @@
 import { NextResponse } from "next/server";
-import { findTables } from "@/lib/seating";
+import { findTables, tableFor } from "@/lib/seating";
 
-// Public: GET /api/table?q=<name>  →  { ok, matches: [{ name, table, guests }] }
+// Public:
+//   GET /api/table?q=<letters>   →  { ok, matches: [{ name, table, guests }], suggestions: [...] }
+//   GET /api/table?name=<name>   →  { ok, guest: { name, table, guests, mates } | null }
 export async function GET(req: Request) {
-  const q = new URL(req.url).searchParams.get("q") ?? "";
+  const p = new URL(req.url).searchParams;
+  const headers = { "Cache-Control": "no-store" };
   try {
-    return NextResponse.json({ ok: true, matches: await findTables(q) }, { headers: { "Cache-Control": "no-store" } });
+    const name = p.get("name");
+    if (name !== null) return NextResponse.json({ ok: true, guest: await tableFor(name) }, { headers });
+    return NextResponse.json({ ok: true, ...(await findTables(p.get("q") ?? "")) }, { headers });
   } catch (e) {
     console.error("Table lookup failed", e);
     return NextResponse.json({ ok: false, error: "We couldn’t look that up. Please ask an usher." }, { status: 502 });

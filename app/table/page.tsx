@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import FindTable from "@/components/FindTable";
 import { WeddingProvider } from "@/components/WeddingProvider";
 import { getContent } from "@/lib/content";
+import { forClient } from "@/lib/wedding";
 import "./table.css";
 
 // The page behind the QR code at the reception door: guests type their name and see their table.
@@ -18,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function TablePage() {
   return (
-    <WeddingProvider value={await getContent()}>
+    <WeddingProvider value={forClient(await getContent())}>
       <FindTable />
     </WeddingProvider>
   );

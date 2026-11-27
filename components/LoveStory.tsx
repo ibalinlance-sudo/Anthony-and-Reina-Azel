@@ -3,6 +3,7 @@
 // Scroll animation: each chapter card swings in from its own side (left, then right…) every time it scrolls
 // into view. Only the card moves; its photo and words stay still inside it.
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 import { useWedding } from "./WeddingProvider";
 import { photoSide } from "@/lib/wedding";
 
@@ -54,7 +55,13 @@ export default function LoveStory() {
             <li key={i} className={`story-item ${photoSide(c, i) === "right" ? "flip" : ""} `}>
               {c.image && (
                 <figure className="story-photo">
-                  <span className="story-shot"><img src={c.image} alt={c.title} loading="lazy" decoding="async" /></span>
+                  <span className="story-shot">
+                    {/* Library photos are 2000×3000 originals but show at ≤340px: serve a resized copy so it
+                        downloads and decodes fast. Fetch early (eager, low priority) so it is ready before the card
+                        swings in. Uploaded/remote photos pass through untouched. */}
+                    <Image src={c.image} alt={c.title} fill sizes="(max-width: 759px) 46vw, 340px" quality={78}
+                      loading="eager" fetchPriority="low" unoptimized={!c.image.startsWith("/")} />
+                  </span>
                 </figure>
               )}
               <div className="story-text">

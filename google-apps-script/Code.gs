@@ -31,7 +31,7 @@ function setup() {
   invitesSheet(); // creates the Invites tab with its header and Status dropdown
   [CONTENT_SHEET, HISTORY_SHEET, RSVP_SHEET].forEach(function (n) { if (!ss.getSheetByName(n)) ss.insertSheet(n); });
   var rsvp = ss.getSheetByName(RSVP_SHEET);
-  if (rsvp.getLastRow() === 0) rsvp.appendRow(['Submitted At', 'Name', 'Attending', 'Guests', 'Message', 'Personal Link']);
+  if (rsvp.getLastRow() === 0) rsvp.appendRow(['Submitted At', 'Name', 'Attending', 'Guests', 'Phone', 'Message', 'Personal Link']);
   var hist = ss.getSheetByName(HISTORY_SHEET);
   if (hist.getLastRow() === 0) hist.appendRow(['Saved At', 'Content JSON (first ' + CHUNK + ' chars)']);
 
@@ -70,6 +70,8 @@ function doPost(e) {
     case 'upload':      return json(upload(d));
     case 'guestUpload': return json(guestUpload(d));
     case 'rsvps':       return json({ ok: true, rows: readRsvps() });
+    case 'updateRsvp':  return json(updateRsvp(d));
+    case 'deleteRsvp':  return json(deleteRsvp(d));
     case 'saveInvites': return json(writeInvites(d.invites, d.loaded));
     default:            return json({ ok: false, error: 'Unknown action' });
   }
@@ -156,7 +158,8 @@ function saveRsvp(d) {
   var name = String(d.name || '').slice(0, 120);
   if (!name || (d.attending !== 'yes' && d.attending !== 'no')) return { ok: false, error: 'Invalid RSVP' };
   rsvpAppend({ submittedAt: d.submittedAt || new Date().toISOString(), name: name, attending: d.attending,
-    guests: Number(d.guests) || 0, message: String(d.message || '').slice(0, 1000), link: d.guestLink });
+    guests: Number(d.guests) || 0, phone: String(d.phone || '').slice(0, 30),
+    message: String(d.message || '').slice(0, 1000), link: d.guestLink });
   return { ok: true };
 }
 
@@ -169,10 +172,11 @@ var RSVP_COLS = {
   name: ['name', 'full name', 'guest'],
   attending: ['attending', 'reply', 'response', 'rsvp'],
   guests: ['guests', 'pax', 'seats', 'number of guests'],
+  phone: ['phone', 'phone number', 'mobile', 'mobile number', 'contact', 'contact number'],
   message: ['message', 'wish', 'wishes', 'note'],
   link: ['personal link', 'link', 'invite']
 };
-var RSVP_TITLES = { submittedAt: 'Submitted At', name: 'Name', attending: 'Attending', guests: 'Guests', message: 'Message', link: 'Personal Link' };
+var RSVP_TITLES = { submittedAt: 'Submitted At', name: 'Name', attending: 'Attending', guests: 'Guests', phone: 'Phone', message: 'Message', link: 'Personal Link' };
 
 /** The RSVP sheet and the column number of each field (missing columns are added to the header row). */
 function rsvpSheet() {
@@ -203,9 +207,56 @@ function rsvpAppend(o) {
   row[t.col.name - 1] = safeCell(o.name);
   row[t.col.attending - 1] = o.attending;
   row[t.col.guests - 1] = Number(o.guests) || 0;
+  row[t.col.phone - 1] = safeCell(o.phone || '');
   row[t.col.message - 1] = safeCell(o.message || '');
   row[t.col.link - 1] = safeCell(o.link || '');
   t.sh.appendRow(row);
+}
+
+/**
+ * Dashboard edit of one reply. `row` = its sheet row; `expectName` must still match that row's name
+ * (so an edit never lands on a row that moved). No row = add a new reply (e.g. for someone who hasn't answered).
+ */
+function updateRsvp(d) {
+  var name = String(d.name || '').trim().slice(0, 120);
+  var attending = d.attending === 'yes' ? 'yes' : d.attending === 'no' ? 'no' : '';
+  if (!name || !attending) return { ok: false, error: 'Name and reply are required' };
+  var guests = attending === 'yes' ? Math.max(1, Math.min(20, Number(d.guests) || 1)) : 0;
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var t = rsvpSheet(), sh = t.sh, c = t.col, row = Number(d.row) || 0;
+    if (!row) {
+      var at = new Date().toISOString();
+      rsvpAppend({ submittedAt: at, name: name, attending: attending, guests: guests, phone: d.phone, message: d.message, link: '' });
+      return { ok: true, row: sh.getLastRow(), submittedAt: at };
+    }
+    if (row < 2 || row > sh.getLastRow()) return { ok: false, error: 'That reply is no longer in the sheet. Refresh and try again.' };
+    if (slugify(sh.getRange(row, c.name).getValue()) !== slugify(d.expectName)) return { ok: false, error: 'The sheet changed since you loaded it. Refresh and try again.' };
+    sh.getRange(row, c.name).setValue(safeCell(name));
+    sh.getRange(row, c.attending).setValue(attending);
+    sh.getRange(row, c.guests).setValue(guests);
+    sh.getRange(row, c.phone).setValue(safeCell(String(d.phone || '').slice(0, 30)));
+    sh.getRange(row, c.message).setValue(safeCell(String(d.message || '').slice(0, 1000)));
+    return { ok: true, row: row };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Dashboard delete of one reply: same guard as updateRsvp (`row` + `expectName` must still match). */
+function deleteRsvp(d) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var t = rsvpSheet(), sh = t.sh, row = Number(d.row) || 0;
+    if (row < 2 || row > sh.getLastRow()) return { ok: false, error: 'That reply is no longer in the sheet. Refresh and try again.' };
+    if (slugify(sh.getRange(row, t.col.name).getValue()) !== slugify(d.expectName)) return { ok: false, error: 'The sheet changed since you loaded it. Refresh and try again.' };
+    sh.deleteRow(row);
+    return { ok: true, row: row };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function toAttending(v) {
@@ -227,6 +278,7 @@ function readRsvps() {
       name: String(r[c.name - 1]).trim(),
       attending: attending,
       guests: attending === 'yes' ? (guests > 0 ? guests : 1) : (guests > 0 ? guests : 0),
+      phone: String(r[c.phone - 1]).trim(),
       message: String(r[c.message - 1]).trim(),
       guestLink: String(r[c.link - 1]).trim()
     };
@@ -346,7 +398,7 @@ function respondInvite(d) {
 
 /* ───────── invite answer → RSVP guest list ─────────
  * Saying yes to a personal invite counts as an RSVP: the person is added to the "RSVP" tab
- * (Attending: yes, 1 guest, their personal link) so they don't need to fill in the RSVP form.
+ * (Attending: yes, the pax reserved for them on the dashboard's guest list or 1, their personal link) so they don't need to fill in the RSVP form.
  * Declining later flips that row to "no". The row is matched by the Personal Link column.
  */
 function syncRsvp(name, status) {
@@ -360,12 +412,22 @@ function syncRsvp(name, status) {
     var cur = toAttending(sh.getRange(row, c.attending).getValue());
     if (cur !== attending) {
       sh.getRange(row, c.attending).setValue(attending);
-      sh.getRange(row, c.guests).setValue(attending === 'yes' ? Math.max(1, Number(sh.getRange(row, c.guests).getValue()) || 1) : 0);
+      sh.getRange(row, c.guests).setValue(attending === 'yes' ? Math.max(reservedPax(slug), Number(sh.getRange(row, c.guests).getValue()) || 1) : 0);
     }
     return;
   }
   if (attending !== 'yes') return; // only a yes creates a guest-list entry
-  rsvpAppend({ name: name, attending: 'yes', guests: 1, message: '', link: slug });
+  rsvpAppend({ name: name, attending: 'yes', guests: reservedPax(slug), message: '', link: slug });
+}
+
+/** Seats reserved for this person on the dashboard's RSVP guest list (search mode), or 1. */
+function reservedPax(slug) {
+  var c = readContent();
+  var list = c && c.rsvp && Array.isArray(c.rsvp.guestList) ? c.rsvp.guestList : [];
+  for (var i = 0; i < list.length; i++) {
+    if (list[i] && slugify(list[i].name) === slug) return Math.max(1, Math.min(20, Math.round(Number(list[i].pax) || 1)));
+  }
+  return 1;
 }
 
 /** Row number of the newest RSVP row for a personal link, or 0. */

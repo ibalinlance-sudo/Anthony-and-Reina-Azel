@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { slugify, type Invite } from "@/lib/wedding";
 import { useHiddenSections, useWedding } from "./WeddingProvider";
 import Monogram from "./Monogram";
+import { useVisualViewport } from "./useVisualViewport";
 
 const MAX_MSG = 500;
 
@@ -17,6 +18,7 @@ export default function LetterMessage({ invite, nick, declined = false, onClose,
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [err, setErr] = useState("");
   const box = useRef<HTMLTextAreaElement>(null);
+  useVisualViewport();
 
   useEffect(() => {
     document.body.classList.add("locked");

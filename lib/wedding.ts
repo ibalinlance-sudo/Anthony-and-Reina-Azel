@@ -152,6 +152,10 @@ export const defaultWedding = {
     message:
       "We can’t wait to celebrate with you! Please note that we are unable to extend invitations beyond those listed due to limited seating. Thank you for understanding!",
     maxGuests: 2,
+    // "input": guests type their own name. "search": guests find their name in the guest list below
+    // (encoded in the dashboard) and confirm pax, phone number and message. The list never reaches the browser.
+    mode: "input" as RsvpMode,
+    guestList: [] as GuestEntry[],
     // wishes wall below the RSVP: guests' messages, newest first
     showWishes: true,
     hiddenWishes: [] as string[], // submittedAt of messages hidden from the dashboard
@@ -263,6 +267,9 @@ export type StoryChapter = { when: string; title: string; text: string; image: s
 /** Which side a chapter's photo sits on: alternating, unless the chapter sets it. */
 export const photoSide = (c: StoryChapter, i: number): "left" | "right" =>
   c.side === "left" || c.side === "right" ? c.side : i % 2 ? "right" : "left";
+export type RsvpMode = "input" | "search";
+/** A name the couple encoded for the RSVP search, with the number of seats reserved for them. */
+export type GuestEntry = { name: string; pax: number };
 export type InviteStatus = "pending" | "approved" | "declined";
 export type CustomRole = { label: string; ask: string };
 export type Invite = { name: string; nickname: string; role: string; status?: InviteStatus; respondedAt?: string };
@@ -288,6 +295,9 @@ export function findInvite(w: Wedding, slug: string | null) {
   if (!slug) return undefined;
   return w.invites.find((i) => slugify(i.name) === slugify(slug));
 }
+
+/** Content for the browser: the RSVP guest list stays on the server (guests search it through /api/rsvp). */
+export const forClient = <T extends Wedding>(w: T): T => ({ ...w, rsvp: { ...w.rsvp, guestList: [] } });
 
 // Saved content wins; objects merge key by key so fields added later still get their defaults.
 export function mergeContent<T>(base: T, saved: unknown): T {
