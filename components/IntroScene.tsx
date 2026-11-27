@@ -377,19 +377,19 @@ function SealBody({ id }: { id: string }) {
   );
 }
 
-// burgundy wax seal with the stamped monogram
+// warm wine wax seal (no blue in the reds, so it never reads violet) with a soft gold rim and the stamped monogram
 function WaxSeal({ id }: { id: string }) {
   return (
     <svg className="seal-svg" viewBox="0 0 120 120" aria-hidden>
       <defs>
         <radialGradient id={`waxG-${id}`} cx="36%" cy="30%" r="75%">
-          <stop offset="0" stopColor="#a8455c" /><stop offset=".45" stopColor="#74253a" /><stop offset="1" stopColor="#3e1120" />
+          <stop offset="0" stopColor="#a5413f" /><stop offset=".45" stopColor="#6f1f28" /><stop offset="1" stopColor="#3a0c13" />
         </radialGradient>
         <radialGradient id={`waxInner-${id}`} cx="60%" cy="65%" r="70%">
-          <stop offset="0" stopColor="#5a1a2b" /><stop offset="1" stopColor="#7c2a40" />
+          <stop offset="0" stopColor="#521620" /><stop offset="1" stopColor="#74242d" />
         </radialGradient>
         <filter id={`waxShadow-${id}`} x="-30%" y="-30%" width="160%" height="160%">
-          <feDropShadow dx="1" dy="4" stdDeviation="3.5" floodColor="#1c0509" floodOpacity=".55" />
+          <feDropShadow dx="1" dy="4" stdDeviation="3.5" floodColor="#1a0406" floodOpacity=".55" />
         </filter>
       </defs>
       {/* irregular poured-wax edge */}
@@ -397,8 +397,8 @@ function WaxSeal({ id }: { id: string }) {
         d="M60 4 C 74 3, 82 9, 92 12 C 104 16, 109 26, 113 37 C 118 48, 116 58, 117 68 C 118 82, 111 92, 102 101 C 93 110, 82 115, 68 116 C 55 118, 44 117, 33 111 C 21 105, 12 97, 7 85 C 2 73, 3 62, 4 51 C 5 39, 10 27, 19 19 C 29 10, 44 5, 60 4 Z" />
       {/* stamped recess */}
       <circle cx="60" cy="60" r="38" fill={`url(#waxInner-${id})`} />
-      <circle cx="60" cy="60" r="38" fill="none" stroke="#2c0a14" strokeOpacity=".5" strokeWidth="2" />
-      <circle cx="60" cy="60" r="40.5" fill="none" stroke="#c46a80" strokeOpacity=".35" strokeWidth="1.5" />
+      <circle cx="60" cy="60" r="38" fill="none" stroke="#26070c" strokeOpacity=".5" strokeWidth="2" />
+      <circle cx="60" cy="60" r="40.5" fill="none" stroke="#d2a26f" strokeOpacity=".32" strokeWidth="1.5" />
       {/* glossy highlight */}
       <ellipse cx="40" cy="30" rx="16" ry="7" fill="#fff" fillOpacity=".16" transform="rotate(-30 40 30)" />
     </svg>
