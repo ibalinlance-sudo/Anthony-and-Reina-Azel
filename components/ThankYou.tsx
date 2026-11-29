@@ -7,7 +7,7 @@ export default function ThankYou() {
   const wedding = useWedding();
   const [line1, line2] = wedding.thanks.title;
   return (
-    <section className="thanks">
+    <section id="thanks" className="thanks">
       <div className="bg-photo kenburns"><Photo name="thanks" alt="" /></div>
       <div className="shade" />
       <div className="thanks-inner">

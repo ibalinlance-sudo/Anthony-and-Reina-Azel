@@ -10,6 +10,7 @@ import DressCode from "@/components/DressCode";
 import Entourage from "@/components/Entourage";
 import Gallery from "@/components/Gallery";
 import SnapShare from "@/components/SnapShare";
+import Moments from "@/components/Moments";
 import Playlist from "@/components/Playlist";
 import Invitation from "@/components/Invitation";
 import Rsvp from "@/components/Rsvp";
@@ -24,6 +25,7 @@ import { getContent } from "@/lib/content";
 import { findInvite, forClient } from "@/lib/wedding";
 import { normalizeOrder, type SectionKey } from "@/lib/sections";
 import { autoHiddenSections } from "@/lib/autoHidden";
+import { momentsForPage } from "@/lib/guestPhotos";
 import { shareMeta } from "@/lib/seo";
 import type { Metadata } from "next";
 
@@ -44,6 +46,7 @@ const BLOCKS: Record<SectionKey, () => React.ReactNode> = {
   entourage: () => <Entourage />,
   gallery: () => <Gallery />,
   snap: () => <SnapShare />,
+  moments: () => null, // rendered below with the photos the server found
   playlist: () => <Playlist />,
   invitation: () => <Invitation />,
   rsvp: () => <Rsvp />,
@@ -55,20 +58,24 @@ const BLOCKS: Record<SectionKey, () => React.ReactNode> = {
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ to?: string | string[] }> }) {
   const loaded = await getContent();
+  const moments = await momentsForPage(loaded.moments); // guest photos to show; none → the section stays off
   const to = (await searchParams).to;
   // a personal invite link (?to=…) leaves out the sections chosen for it in the dashboard (never the letter itself)
   const invite = findInvite(loaded, Array.isArray(to) ? to[0] : to ?? null);
   const inviteOff = invite ? (loaded.layout?.inviteHidden ?? ["rsvp"]).filter((k) => k !== "letter") : [];
   // switched off in the dashboard, plus sections with nothing to show yet (no video link, no songs, no chapters, no entourage)
   const hidden = new Set([...(loaded.layout?.hidden ?? []), ...inviteOff, ...Object.keys(autoHiddenSections(loaded))]);
+  // the wall is on the page whenever it is switched on (it appears by itself after a guest uploads); the menu link only once it has photos
+  const momentsOn = hidden.has("moments") ? false : true;
+  if (!moments.length) hidden.add("moments");
   const content = { ...forClient(loaded), layout: { ...loaded.layout, order: loaded.layout?.order ?? [], hidden: [...hidden] } };
-  const order = normalizeOrder(content.layout?.order).filter((k) => !hidden.has(k));
+  const order = normalizeOrder(content.layout?.order).filter((k) => !hidden.has(k) || (k === "moments" && momentsOn));
   return (
     <WeddingProvider value={content}>
       <Opening />
       <main>
         <Hero />
-        {order.map((k) => <Fragment key={k}>{BLOCKS[k]()}</Fragment>)}
+        {order.map((k) => <Fragment key={k}>{k === "moments" ? <Moments photos={moments} /> : BLOCKS[k]()}</Fragment>)}
       </main>
       <Footer />
       <RevealObserver />

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { appsScriptConfigured, scriptPost } from "@/lib/appsScript";
 import { getContent } from "@/lib/content";
+import { forgetGuestPhotos } from "@/lib/guestPhotos";
 
 // Public: guests send photos from the "Snap & Share" section. They land privately in a "Guest Photos"
 // Drive folder (never shown on the site), so the couple can review them.
@@ -53,5 +54,6 @@ export async function POST(req: Request) {
     const old = res.error === "Unknown action";
     return NextResponse.json({ ok: false, error: old ? "Uploads are not set up yet." : "Upload failed. Please try again." }, { status: 502 });
   }
+  forgetGuestPhotos(); // the Shared Moments wall picks the new photo up straight away
   return NextResponse.json({ ok: true });
 }

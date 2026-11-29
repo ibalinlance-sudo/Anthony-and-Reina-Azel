@@ -69,6 +69,10 @@ function doPost(e) {
     case 'saveContent': return json(writeContent(d.content));
     case 'upload':      return json(upload(d));
     case 'guestUpload': return json(guestUpload(d));
+    case 'guestPhotos': return json(listGuestPhotos());           // dashboard: Snap & Share → Guest photos
+    case 'guestPhotoData': return json(guestPhotoData(d));
+    case 'setGuestPhoto': return json(setGuestPhoto(d));
+    case 'driveFolder': return json(driveFolder());               // dashboard nav → Google Drive
     case 'rsvps':       return json({ ok: true, rows: readRsvps() });
     case 'updateRsvp':  return json(updateRsvp(d));
     case 'deleteRsvp':  return json(deleteRsvp(d));
@@ -122,7 +126,8 @@ function writeContent(content) {
 /* ───────── photos ───────── */
 
 function upload(d) {
-  var allowed = ['image/jpeg', 'image/png', 'image/webp', 'audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a'];
+  var allowed = ['image/jpeg', 'image/png', 'image/webp', 'audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a',
+    'font/ttf', 'font/otf', 'font/woff', 'font/woff2']; // fonts: dashboard → Fonts & Colors
   if (allowed.indexOf(d.mimeType) === -1) return { ok: false, error: 'File type not allowed' };
   var folderId = PropertiesService.getScriptProperties().getProperty('PHOTO_FOLDER_ID');
   if (!folderId) return { ok: false, error: 'Run setup() first' };
@@ -134,22 +139,80 @@ function upload(d) {
 
 // Photos guests send from the site's "Snap & Share" section. Kept private (not shared by link) in a
 // "Guest Photos" subfolder of the photo folder, so only the couple sees them in Drive.
-function guestUpload(d) {
-  var allowed = ['image/jpeg', 'image/png', 'image/webp'];
-  if (allowed.indexOf(d.mimeType) === -1) return { ok: false, error: 'File type not allowed' };
+function guestFolder() {
   var props = PropertiesService.getScriptProperties();
   var folderId = props.getProperty('GUEST_FOLDER_ID');
   var folder = null;
   if (folderId) { try { folder = DriveApp.getFolderById(folderId); } catch (err) { folder = null; } }
   if (!folder) {
     var parentId = props.getProperty('PHOTO_FOLDER_ID');
-    if (!parentId) return { ok: false, error: 'Run setup() first' };
+    if (!parentId) return null;
     folder = DriveApp.getFolderById(parentId).createFolder('Guest Photos');
     props.setProperty('GUEST_FOLDER_ID', folder.getId());
   }
+  return folder;
+}
+
+function guestUpload(d) {
+  var allowed = ['image/jpeg', 'image/png', 'image/webp'];
+  if (allowed.indexOf(d.mimeType) === -1) return { ok: false, error: 'File type not allowed' };
+  var folder = guestFolder();
+  if (!folder) return { ok: false, error: 'Run setup() first' };
   var blob = Utilities.newBlob(Utilities.base64Decode(d.data), d.mimeType, String(d.name || 'guest photo').slice(0, 150));
   folder.createFile(blob);
   return { ok: true };
+}
+
+// Guest photos for the dashboard and the site's "Shared Moments". A photo's status lives in its Drive description:
+// "shown" (on the site), "hidden" (never on the site) or empty (new — shown only if the couple turned on auto-show).
+function listGuestPhotos() {
+  var folder = guestFolder();
+  if (!folder) return { ok: false, error: 'Run setup() first' };
+  var out = [], it = folder.getFiles();
+  while (it.hasNext()) {
+    var f = it.next();
+    var name = f.getName(), cut = name.indexOf(' — ');
+    var st = String(f.getDescription() || '');
+    out.push({ id: f.getId(), name: name, guest: cut > 0 ? name.slice(0, cut) : 'Guest', created: f.getDateCreated().toISOString(),
+      size: f.getSize(), mimeType: f.getMimeType(), status: st === 'shown' || st === 'hidden' ? st : '' });
+  }
+  out.sort(function (a, b) { return a.created < b.created ? 1 : -1; });
+  return { ok: true, photos: out, folderUrl: folder.getUrl() };
+}
+
+/** A guest photo's file, only if it really is in the Guest Photos folder. */
+function guestFile(id) {
+  var folder = guestFolder();
+  if (!folder || !/^[A-Za-z0-9_-]{20,80}$/.test(String(id || ''))) return null;
+  try {
+    var f = DriveApp.getFileById(id), parents = f.getParents();
+    while (parents.hasNext()) if (parents.next().getId() === folder.getId()) return f;
+  } catch (err) {}
+  return null;
+}
+
+/** The photo's bytes (the website shows it from its own domain; the file stays private in Drive). */
+function guestPhotoData(d) {
+  var f = guestFile(d.id);
+  if (!f || f.isTrashed()) return { ok: false, error: 'Not found' };
+  var blob = f.getBlob();
+  return { ok: true, mimeType: blob.getContentType(), data: Utilities.base64Encode(blob.getBytes()) };
+}
+
+/** Show / hide a guest photo on the site, or delete it (moves it to the Drive trash). */
+function setGuestPhoto(d) {
+  var f = guestFile(d.id);
+  if (!f) return { ok: false, error: 'Not found' };
+  if (d.status === 'delete') { f.setTrashed(true); return { ok: true }; }
+  if (['shown', 'hidden', ''].indexOf(d.status) === -1) return { ok: false, error: 'Invalid status' };
+  f.setDescription(d.status);
+  return { ok: true };
+}
+
+/** The Drive folder with every upload (dashboard nav → Google Drive). */
+function driveFolder() {
+  var id = PropertiesService.getScriptProperties().getProperty('PHOTO_FOLDER_ID');
+  return id ? { ok: true, url: 'https://drive.google.com/drive/folders/' + id } : { ok: false, error: 'Run setup() first' };
 }
 
 /* ───────── RSVP ───────── */

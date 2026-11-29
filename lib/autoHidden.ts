@@ -10,5 +10,6 @@ export function autoHiddenSections(w: Wedding): Record<string, string> {
   if (!(w.playlist?.songs ?? []).some((s) => youtubeId(s.url))) out.playlist = "Not on the site — add a song in Music";
   if (!w.loveStory?.chapters?.length) out.story = "Not on the site — add a chapter in Love Story";
   if (!Object.values(siteEntourage(w.invites ?? [], w.customRoles)).some((l) => l.length)) out.entourage = "Not on the site — appears once someone with a role is Approved";
+  if (w.moments?.enabled === false) out.moments = "Not on the site — switched off in Snap & Share";
   return out;
 }

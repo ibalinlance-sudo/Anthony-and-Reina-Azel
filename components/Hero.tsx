@@ -44,7 +44,10 @@ export default function Hero() {
       mo = new MutationObserver(() => { if (check()) mo?.disconnect(); });
       mo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
     }, 50);
-    return () => { clearTimeout(t0); mo?.disconnect(); };
+    // or earlier: "View Invitation" reveals the hero while the envelope is still fading out
+    const reveal = () => setPlay(true);
+    window.addEventListener("wedding:reveal", reveal);
+    return () => { clearTimeout(t0); mo?.disconnect(); window.removeEventListener("wedding:reveal", reveal); };
   }, []);
 
   // Crossfade loop (paused for reduced motion).

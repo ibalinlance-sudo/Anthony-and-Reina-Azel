@@ -7,10 +7,28 @@ import { Icon } from "./icons";
 type Props = {
   order: string[]; hidden: string[]; inviteHidden: string[]; auto?: Record<string, string>;
   onChange: (order: SectionKey[], hidden: string[], inviteHidden: string[]) => void;
+  /** open the dashboard tab that edits a section */
+  onEdit: (tab: string) => void;
+  /** a saved personal invite link (?to=…), to view the letter */
+  letterUrl?: string;
 };
 
+/** Opens the live site straight at a section (`?view` skips the envelope — see components/Opening.tsx). */
+const viewUrl = (anchor: string, to?: string) => `/?${to ? `to=${encodeURIComponent(to)}&` : ""}view=1#${anchor}`;
+
+function RowLinks({ href, edit, onEdit, canView, viewTitle }: { href: string; edit?: string; onEdit: (t: string) => void; canView: boolean; viewTitle?: string }) {
+  return (
+    <span className="db-layout-links">
+      {canView
+        ? <a className="db-btn db-btn-ghost db-layout-link" href={href} target="_blank" rel="noopener noreferrer" title={viewTitle ?? "See this section on the live site"}><Icon name="eye" size={15} /><span>View</span></a>
+        : <span className="db-btn db-btn-ghost db-layout-link is-disabled" title={viewTitle} aria-disabled><Icon name="eye" size={15} /><span>View</span></span>}
+      {edit && <button type="button" className="db-btn db-btn-ghost db-layout-link" onClick={() => onEdit(edit)} title="Edit this section’s content"><Icon name="edit" size={15} /><span>Edit</span></button>}
+    </span>
+  );
+}
+
 /** Reorder the page sections (drag on desktop, arrows everywhere) and switch each one on or off. */
-export default function LayoutEditor({ order, hidden, inviteHidden, auto = {}, onChange }: Props) {
+export default function LayoutEditor({ order, hidden, inviteHidden, auto = {}, onChange, onEdit, letterUrl }: Props) {
   const list = normalizeOrder(order);
   const off = new Set(hidden);
   const offInvite = new Set(inviteHidden);
@@ -38,13 +56,15 @@ export default function LayoutEditor({ order, hidden, inviteHidden, auto = {}, o
         </button>
       }>
         <p className="db-hint db-layout-sum">{shown} of {list.length} sections on the site · drag to reorder on a computer, or use the arrows. Press <b>Save</b> to update the live site.</p>
+        <p className="db-hint db-layout-sum"><b>View</b> opens that section on the live site (saved changes only). <b>Edit</b> takes you to where its content is changed.</p>
         <p className="db-hint db-layout-sum">
           <b>Site</b> switches a section on or off everywhere. <b>Personal links</b> chooses what guests see when they open their personal invitation (“Will you be our Ninong?”) — {shownInvite} section{shownInvite === 1 ? "" : "s"} on those pages.
         </p>
         <div className="db-layout-cols" aria-hidden><span>Site</span><span>Personal links</span></div>
 
         <ol className="db-layout">
-          <li className="db-layout-fixed"><span className="db-layout-pin">Top</span><div><strong>Opening envelope &amp; Hero</strong><small>Always first</small></div></li>
+          <li className="db-layout-fixed"><span className="db-layout-pin">Top</span><div><strong>Opening envelope &amp; Hero</strong><small>Always first</small></div>
+            <RowLinks href={viewUrl("home")} edit="couple" onEdit={onEdit} canView /></li>
 
           {list.map((k, i) => {
             const s = SECTIONS.find((x) => x.key === k)!;
@@ -80,6 +100,9 @@ export default function LayoutEditor({ order, hidden, inviteHidden, auto = {}, o
                     <span />
                   </label>
                 </div>
+                <RowLinks href={viewUrl(s.anchor, k === "letter" ? letterUrl : undefined)} edit={"edit" in s ? s.edit : undefined} onEdit={onEdit}
+                  canView={!hiddenNow && !why && (k !== "letter" || !!letterUrl)}
+                  viewTitle={hiddenNow ? "Switched off — not on the site" : why ? `Not on the site yet: ${why}` : k === "letter" && !letterUrl ? "Add and save a personal invite to view the letter" : undefined} />
                 <span className="db-rowtools">
                   <button type="button" onClick={() => move(i, i - 1)} disabled={i === 0} aria-label="Move up" title="Move up"><Icon name="up" size={16} /></button>
                   <button type="button" onClick={() => move(i, i + 1)} disabled={i === list.length - 1} aria-label="Move down" title="Move down"><Icon name="down" size={16} /></button>
@@ -88,7 +111,8 @@ export default function LayoutEditor({ order, hidden, inviteHidden, auto = {}, o
             );
           })}
 
-          <li className="db-layout-fixed"><span className="db-layout-pin">End</span><div><strong>Footer</strong><small>Always last</small></div></li>
+          <li className="db-layout-fixed"><span className="db-layout-pin">End</span><div><strong>Footer</strong><small>Always last</small></div>
+            <RowLinks href={viewUrl("footer")} edit="couple" onEdit={onEdit} canView /></li>
         </ol>
       </Card>
     </Section>

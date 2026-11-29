@@ -23,7 +23,14 @@ export default function Opening() {
   const audio = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
-    setGuest(findInvite(wedding, new URLSearchParams(window.location.search).get("to"))?.nickname);
+    const q = new URLSearchParams(window.location.search);
+    setGuest(findInvite(wedding, q.get("to"))?.nickname);
+    // the dashboard's "View" buttons (?view=1#section): skip the envelope and go straight to that section
+    if (q.has("view")) {
+      setStage("open");
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      if (id) setTimeout(() => document.getElementById(id)?.scrollIntoView(), 80); // after the page unlocks
+    }
   }, []);
 
   useEffect(() => {
@@ -91,26 +98,27 @@ export default function Opening() {
     window.scrollTo({ top: 0 });
     startMusic();
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setStage("leaving");
-      later(500, "open");
+      setStage("rising");
+      later(400, "ready");
       return;
     }
-    // seal cracks + flap opens → card is pulled out → card lifts to the front → fade into the site
+    // seal cracks + flap opens → card is drawn out (it stays in the envelope) → photos fan out + "View Invitation"
     setStage("opening");
-    // seal cracks (0–1s) · flap peels open slowly (0.75–2.85s) · card drawn out (2.9–5.5s) · held up · fade in
+    // seal cracks (0–1s) · flap peels open slowly (0.75–2.85s) · card drawn out (2.9–5.5s) · waits for the button
     later(2900, "rising");
-    later(5700, "lifted");
-    later(8400, "leaving");
-    later(9800, "open"); // leaving takes 1.4s
+    later(5500, "ready");
   };
 
-  // tapping while the card is held up skips straight into the site
-  const skip = () => {
-    if (stage !== "lifted") return;
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
+  // "View Invitation": a staged exit into the site (globals.css, "View Invitation" — a staged exit)
+  const view = () => {
+    if (stage !== "ready") return;
     setStage("leaving");
-    later(1400, "open");
+    // the hero starts its entrance while the envelope is still dissolving over it (see Hero.tsx)
+    // photos tossed up · envelope drops · card pops (0–1.4s) → card comes forward and fills the screen (1.3–2.55s)
+    // → holds a beat → dissolves into the hero (2.85–3.75s)
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    timers.current.push(setTimeout(() => window.dispatchEvent(new Event("wedding:reveal")), calm ? 200 : 3350));
+    later(calm ? 900 : 3800, "open");
   };
 
   // The envelope tap starts the song (browsers only allow sound after a tap). If that is blocked,
@@ -131,7 +139,7 @@ export default function Opening() {
   return (
     <>
       {/* ── Opening scene ── */}
-      {stage !== "open" && <IntroScene stage={stage} guest={guest} onOpen={open} onSkip={skip} />}
+      {stage !== "open" && <IntroScene stage={stage} guest={guest} onOpen={open} onView={view} />}
 
       {/* ── Nav ── */}
       <header className={`nav ${solid ? "solid" : ""} ${menu ? "menu-open" : ""}`}>

@@ -12,13 +12,16 @@ import type { InvitesSource } from "@/lib/content";
 import EntourageEditor from "./EntourageEditor";
 import InvitesTable from "./InvitesTable";
 import StoryEditor from "./StoryEditor";
+import ThemeEditor from "./ThemeEditor";
+import OpeningEditor, { SlotEditor } from "./OpeningEditor";
+import SnapEditor from "./SnapEditor";
 
 const NAV = [
-  ["couple", "Couple & Date"], ["layout", "Page Layout"], ["venues", "Ceremony & Reception"], ["photos", "Photos & Video"], ["story", "Love Story"], ["dress", "Dress Code"],
+  ["couple", "Couple & Date"], ["opening", "Opening"], ["layout", "Page Layout"], ["style", "Fonts & Colors"], ["venues", "Ceremony & Reception"], ["photos", "Photos & Video"], ["snap", "Snap & Share"], ["story", "Love Story"], ["dress", "Dress Code"],
   ["entourage", "Entourage"], ["invites", "Personal Invites"], ["messages", "Messages"], ["rsvp", "Reminders"],
   ["gifts", "Gifts"], ["music", "Music"], ["responses", "RSVP Responses"],
 ] as const;
-const SHORT: Partial<Record<Tab, string>> = { photos: "Photos", layout: "Layout", venues: "Venues", invites: "Invites", rsvp: "Reminders", responses: "Responses" };
+const SHORT: Partial<Record<Tab, string>> = { photos: "Photos", snap: "Snap", layout: "Layout", style: "Style", venues: "Venues", invites: "Invites", rsvp: "Reminders", responses: "Responses" };
 type Tab = (typeof NAV)[number][0];
 
 // "2027-05-14T13:30:00+08:00" <-> "2027-05-14T13:30" for <input type="datetime-local">
@@ -27,7 +30,7 @@ const fromLocal = (v: string) => `${v}:00+08:00`;
 const labelFor = (v: string) =>
   new Date(`${v}:00+08:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "Asia/Manila" });
 
-export default function Dashboard({ initial, connected, invitesSource, sheetUrl }: { initial: Wedding; connected: boolean; invitesSource?: InvitesSource; sheetUrl?: string }) {
+export default function Dashboard({ initial, connected, invitesSource, sheetUrl, driveUrl }: { initial: Wedding; connected: boolean; invitesSource?: InvitesSource; sheetUrl?: string; driveUrl?: string }) {
   const [c, setC] = useState<Wedding>(initial);
   const [saved, setSaved] = useState(() => JSON.stringify(initial));
   const [tab, setTab] = useState<Tab>("couple");
@@ -149,6 +152,13 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl 
           {NAV.map(([id, label]) => (
             <button key={id} className={tab === id ? "on" : ""} onClick={() => go(id)}><Icon name={id} />{label}</button>
           ))}
+          {(sheetUrl || driveUrl) && (
+            <div className="db-nav-links">
+              <span>Your files</span>
+              {sheetUrl && <a href={sheetUrl} target="_blank" rel="noopener noreferrer"><Icon name="sheet" />Google Sheet<Icon name="external" size={13} /></a>}
+              {driveUrl && <a href={driveUrl} target="_blank" rel="noopener noreferrer"><Icon name="drive" />Google Drive<Icon name="external" size={13} /></a>}
+            </div>
+          )}
         </nav>
 
         <main className="db-main">
@@ -200,7 +210,15 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl 
 
           {tab === "layout" && (
             <LayoutEditor order={c.layout?.order ?? []} hidden={c.layout?.hidden ?? []} inviteHidden={c.layout?.inviteHidden ?? ["rsvp"]} auto={autoHiddenSections(c)}
-              onChange={(order, hidden, inviteHidden) => up((d) => { d.layout = { order: [...order], hidden: [...hidden], inviteHidden: [...inviteHidden] }; })} />
+              onChange={(order, hidden, inviteHidden) => up((d) => { d.layout = { order: [...order], hidden: [...hidden], inviteHidden: [...inviteHidden] }; })}
+              onEdit={(t) => NAV.some(([id]) => id === t) && go(t as Tab)}
+              letterUrl={[...savedNames][0]} />
+          )}
+
+          {tab === "opening" && <OpeningEditor c={c} up={up} connected={connected} />}
+
+          {tab === "style" && (
+            <ThemeEditor theme={c.theme} enabled={connected} couple={`${c.bride} & ${c.groom}`} onChange={(t) => up((d) => { d.theme = { ...t, sizes: t.sizes ?? {} }; })} />
           )}
 
           {tab === "venues" && (
@@ -238,7 +256,7 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl 
               <Card title="Section photos">
                 <p className="db-hint">Each section can have a <b>portrait</b> photo for phones and a <b>landscape</b> one for computers. If only one is set, it&apos;s used everywhere.</p>
                 <div className="db-slots">
-                  {(Object.keys(photoSlotInfo) as PhotoSlotKey[]).filter((k) => k !== "ceremony" && k !== "reception").map((k) => <SlotEditor key={k} c={c} slot={k} up={up} connected={connected} titled />)}
+                  {(Object.keys(photoSlotInfo) as PhotoSlotKey[]).filter((k) => !["ceremony", "reception", "card", "envLeft", "envRight", "envCenter"].includes(k)).map((k) => <SlotEditor key={k} c={c} slot={k} up={up} connected={connected} titled />)}
                 </div>
               </Card>
               <Card title="Save the Date video">
@@ -260,12 +278,11 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl 
                 <PhotoGrid label="Gallery photos" items={c.photos.gallery} enabled={connected} onChange={(v) => up((d) => { d.photos.gallery = v; })}
                   hint="Shown in the “Our Story in Frames” section. Select several files at once to add them together." />
               </Card>
-              <Card title="Opening collage">
-                <PhotoGrid label="Collage prints" items={c.photos.collage} enabled={connected} fixed onChange={(v) => up((d) => { d.photos.collage = v; })}
-                  hint="The 12 photos scattered behind the envelope. Use ⟳ to replace one. Prints 1, 3, 5, 7, 8, 10 and 12 are portrait polaroids; 2, 4, 6, 9 and 11 are landscape prints." />
-              </Card>
+              <p className="db-hint">The envelope&apos;s photos and the background collage are in the <b>Opening</b> tab.</p>
             </Section>
           )}
+
+          {tab === "snap" && <SnapEditor c={c} up={up} connected={connected} />}
 
           {tab === "story" && (
             <Section id="story" title="Love Story" desc="The timeline of chapters shown after the Save the Date video. Add, reorder or remove chapters, and change each photo.">
@@ -370,12 +387,21 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl 
           )}
 
           {tab === "rsvp" && (
-            <Section id="rsvp" title="Reminders">
-              <Card title="Ceremony do's & don'ts">
+            <Section id="rsvp" title="Reminders" desc="The “Gentle Reminders” section: a row of small photos, then short notes for your guests.">
+              <Card title="Heading">
                 <Grid>
-                  <StringList label="Do" multiline items={c.reminders.dos} onChange={(v) => up((d) => { d.reminders.dos = v; })} />
-                  <StringList label="Don't" multiline items={c.reminders.donts} onChange={(v) => up((d) => { d.reminders.donts = v; })} />
+                  <Text label="Title" value={c.reminders.title ?? ""} placeholder="Gentle Reminders" onChange={(v) => up((d) => { d.reminders = { ...defaultWedding.reminders, ...d.reminders, title: v }; })} />
+                  <Text label="Intro line" value={c.reminders.intro ?? ""} onChange={(v) => up((d) => { d.reminders = { ...defaultWedding.reminders, ...d.reminders, intro: v }; })} hint="Leave empty to hide it." />
                 </Grid>
+                <PhotoGrid label="Photos above the title" items={c.reminders.photos ?? []} enabled={connected} prefer="portrait"
+                  onChange={(v) => up((d) => { d.reminders = { ...defaultWedding.reminders, ...d.reminders, photos: v }; })}
+                  hint="Up to 6 small photos, fanned out in a row. Portrait photos look best. Remove them all to hide the row." />
+              </Card>
+              <Card title="Reminders">
+                <ObjectList label="Notes" items={c.reminders.items ?? []} addLabel="Add reminder"
+                  onChange={(v) => up((d) => { d.reminders = { ...defaultWedding.reminders, ...d.reminders, items: v }; })}
+                  make={() => ({ title: "", text: "" })} titleOf={(it, i) => it.title || `Reminder ${i + 1}`} subOf={(it) => it.text.slice(0, 70)}
+                  fields={[{ key: "title", label: "Title", hint: "e.g. Arrival, Dress Code, Parking" }, { key: "text", label: "Note", type: "area" }]} />
               </Card>
             </Section>
           )}
@@ -506,6 +532,7 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl 
               <a className="db-btn" href="/" target="_blank" rel="noopener noreferrer"><Icon name="external" />View site</a>
               <a className="db-btn" href="/invites" target="_blank" rel="noopener noreferrer"><Icon name="invites" />Invite links</a>
               {sheetUrl && <a className="db-btn" href={sheetUrl} target="_blank" rel="noopener noreferrer"><Icon name="sheet" />Google Sheet</a>}
+              {driveUrl && <a className="db-btn" href={driveUrl} target="_blank" rel="noopener noreferrer"><Icon name="drive" />Google Drive</a>}
               <button className="db-btn" onClick={logout}><Icon name="logout" />Log out</button>
             </div>
           </div>
@@ -531,24 +558,3 @@ function SheetNotice({ source }: { source?: InvitesSource }) {
   );
   return null;
 }
-
-function SlotEditor({ c, slot, up, connected, titled }: {
-  c: Wedding; slot: PhotoSlotKey; up: (fn: (d: Wedding) => void) => void; connected: boolean; titled?: boolean;
-}) {
-  const s = c.photos.slots[slot] ?? {};
-  const set = (k: "m" | "d", v: string) => up((d) => {
-    const cur = { ...(d.photos.slots[slot] ?? {}) };
-    if (v) cur[k] = v; else delete cur[k];
-    d.photos.slots[slot] = cur;
-  });
-  return (
-    <div className="db-slot">
-      {titled && <h4>{photoSlotInfo[slot]}</h4>}
-      <Grid>
-        <PhotoPicker label="Phone (portrait)" value={s.m ?? ""} enabled={connected} maxEdge={1800} prefer="portrait" onChange={(v) => set("m", v)} />
-        <PhotoPicker label="Computer (landscape)" value={s.d ?? ""} enabled={connected} maxEdge={2400} prefer="landscape" onChange={(v) => set("d", v)} />
-      </Grid>
-    </div>
-  );
-}
-

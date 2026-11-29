@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import qrcode from "qrcode-generator";
 import { useWedding } from "./WeddingProvider";
 import { QR } from "./Venues";
@@ -8,7 +9,9 @@ import { IconCopy, IconCheck } from "./Icons";
 import { useToast, copyText } from "./useToast";
 import { resizeImage, blobToBase64 } from "./dashboard/upload";
 
-type Item = { id: number; name: string; preview: string; status: "waiting" | "sending" | "done" | "error"; error?: string };
+// while sending: how far along; when finished: what to tell the guest in the thank-you dialog
+type Progress = { at: number; total: number };
+type Result = { sent: number; failed: number; error?: string };
 const MAX_FILES = 10; // per selection
 
 /** Draw the QR into a PNG (white margin, burgundy modules) so guests can save it to their phone. */
@@ -48,8 +51,9 @@ export default function SnapShare() {
   const [touch, setTouch] = useState(false);
   const [copied, setCopied] = useState(false);
   const [guest, setGuest] = useState("");
-  const [items, setItems] = useState<Item[]>([]);
-  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<Progress | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
+  const busy = progress !== null;
   const input = useRef<HTMLInputElement>(null);
   const seq = useRef(0);
 
@@ -59,7 +63,6 @@ export default function SnapShare() {
     setCanShare(typeof navigator.share === "function");
     setTouch(navigator.maxTouchPoints > 0);
   }, []);
-  useEffect(() => () => items.forEach((i) => URL.revokeObjectURL(i.preview)), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const couple = `${wedding.bride} & ${wedding.groom}`;
   const text = `You're invited to the wedding of ${couple}! ${wedding.hashtag ?? ""}`.trim();
@@ -90,17 +93,15 @@ export default function SnapShare() {
     a.click();
   };
 
-  const patch = (id: number, p: Partial<Item>) => setItems((list) => list.map((i) => (i.id === id ? { ...i, ...p } : i)));
+  // Photos go one by one; nothing is kept in the card. When all are done a thank-you dialog opens and the
+  // Shared Moments wall (if it is on this page) reloads so the new photos are already there.
   const onFiles = async (files: File[]) => {
     const pics = files.filter((f) => f.type.startsWith("image/")).slice(0, MAX_FILES);
     if (files.length > MAX_FILES) toast.show(`Sending the first ${MAX_FILES} photos`);
-    if (!pics.length) return;
-    const batch: Item[] = pics.map((f) => ({ id: ++seq.current, name: f.name, preview: URL.createObjectURL(f), status: "waiting" }));
-    setItems((list) => [...batch, ...list]);
-    setBusy(true);
+    if (!pics.length || busy) return;
+    let sent = 0, failed = 0, error: string | undefined;
     for (const [k, f] of pics.entries()) {
-      const it = batch[k];
-      patch(it.id, { status: "sending" });
+      setProgress({ at: k + 1, total: pics.length });
       try {
         const blob = await resizeImage(f, { maxEdge: 2000 });
         const res = await fetch("/api/guest-photos", {
@@ -109,16 +110,35 @@ export default function SnapShare() {
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.ok) throw new Error(data.error || "Upload failed");
-        patch(it.id, { status: "done" });
+        sent++;
       } catch (e) {
-        patch(it.id, { status: "error", error: e instanceof Error ? e.message : "Upload failed" });
+        failed++;
+        error ??= e instanceof Error ? e.message : "Upload failed";
       }
     }
-    setBusy(false);
+    setProgress(null);
+    setResult({ sent, failed, error });
+    if (sent && !wedding.moments?.approval) window.dispatchEvent(new CustomEvent("moments-refresh"));
   };
 
-  const sent = items.filter((i) => i.status === "done").length;
-  const showUpload = snap?.uploads !== false;
+  // the Shared Moments wall is on this page (switched on, and not left out of a personal link)
+  const [wallHere, setWallHere] = useState(false);
+  useEffect(() => { setWallHere(!!document.getElementById("shared-moments")); }, [result]);
+  // the dialog: Esc closes it, the page behind doesn't scroll
+  useEffect(() => {
+    if (!result) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setResult(null); };
+    document.body.classList.add("locked");
+    window.addEventListener("keydown", onKey);
+    return () => { window.removeEventListener("keydown", onKey); document.body.classList.remove("locked"); };
+  }, [result]);
+  const toWall = () => { setResult(null); window.dispatchEvent(new CustomEvent("moments-refresh", { detail: { scroll: true } })); };
+  const sendMore = () => { setResult(null); input.current?.click(); };
+  const showScan = snap?.scan !== false, showShare = snap?.share !== false, showUpload = snap?.uploads !== false;
+  // the visible parts are numbered in order (I, II, III) and the card sizes itself to them
+  const parts = [showScan && "scan", showShare && "share", showUpload && "upload"].filter(Boolean) as string[];
+  const num = (p: string) => (parts.length > 1 ? ["I", "II", "III"][parts.indexOf(p)] : "");
+  if (!parts.length) return null;
 
   const prints = [0, 1, 2, 3, 4, 5].map((i) => wedding.photos.collage?.[i] ?? `/images/c${i + 1}.webp`);
   const caps = ["say cheese", "", "us, always", "", "♡", ""];
@@ -140,23 +160,23 @@ export default function SnapShare() {
 
       <div className="snap-inner">
         <header className="snap-head reveal">
-          <p className="snap-eyebrow">Snap &amp; Share</p>
-          <h2 className="snap-title">Capture the Moments</h2>
+          {snap?.eyebrow !== "" && <p className="snap-eyebrow">{snap?.eyebrow ?? "Snap & Share"}</p>}
+          <h2 className="snap-title">{snap?.title || "Capture the Moments"}</h2>
           {snap?.intro && <p className="snap-intro">{snap.intro}</p>}
         </header>
 
-        <div className={`snap-panel reveal d1 ${showUpload ? "" : "is-two"}`}>
+        <div className={`snap-panel reveal d1 ${parts.length === 2 ? "is-two" : parts.length === 1 ? "is-one" : ""}`}>
           <span className="snap-seal" aria-hidden><Monogram /></span>
           {/* scan */}
-          <div className="snap-col">
-            <ColHead n="I" title="Scan" sub="Open the invitation on any phone" />
+          {showScan && <div className="snap-col">
+            <ColHead n={num("scan")} title="Scan" sub="Open the invitation on any phone" />
             <div className="snap-qr">{url ? <QR value={url} label={`QR code for ${url}`} /> : <span className="snap-qr-wait" />}</div>
             <button type="button" className="snap-link" onClick={saveQr} disabled={!url}>{Icons.download} Save QR</button>
-          </div>
+          </div>}
 
           {/* share */}
-          <div className="snap-col">
-            <ColHead n="II" title="Share" sub="Send it to family and friends" />
+          {showShare && <div className="snap-col">
+            <ColHead n={num("share")} title="Share" sub="Send it to family and friends" />
             <ul className="snap-socials">
               {links.map((l) => (
                 <li key={l.key}>
@@ -175,12 +195,12 @@ export default function SnapShare() {
                 <span>{wedding.hashtag}</span> <IconCopy width={13} height={13} />
               </button>
             )}
-          </div>
+          </div>}
 
           {/* upload */}
           {showUpload && (
             <div className="snap-col">
-              <ColHead n="III" title="Upload" sub="Send us the photos you take" />
+              <ColHead n={num("upload")} title="Upload" sub="Send us the photos you take" />
               <input className="snap-name" value={guest} onChange={(e) => setGuest(e.target.value)} maxLength={60} placeholder="Your name (optional)" autoComplete="name" aria-label="Your name (optional)" />
               <button type="button" className="snap-drop" disabled={busy} onClick={() => input.current?.click()}
                 onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (!busy) onFiles(Array.from(e.dataTransfer.files)); }}>
@@ -192,27 +212,55 @@ export default function SnapShare() {
                 e.target.value = "";
                 onFiles(files);
               }} />
-              {items.length > 0 && (
-                <>
-                  <ul className="snap-thumbs">
-                    {items.slice(0, 8).map((i) => (
-                      <li key={i.id} className={`is-${i.status}`} title={i.error ?? i.name}>
-                        <img src={i.preview} alt="" />
-                        <span aria-hidden>{i.status === "done" ? <IconCheck width={12} height={12} /> : i.status === "error" ? "!" : ""}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="snap-progress" aria-live="polite">
-                    {busy ? `Sending ${Math.min(sent + 1, items.length)} of ${items.length}…` : `${sent} photo${sent === 1 ? "" : "s"} sent — thank you!`}
-                  </p>
-                  {items.some((i) => i.status === "error") && <p className="snap-err">{items.find((i) => i.status === "error")?.error}</p>}
-                </>
+              {progress && (
+                <div className="snap-sending" aria-live="polite">
+                  <span className="snap-bar"><i style={{ width: `${((progress.at - 0.5) / progress.total) * 100}%` }} /></span>
+                  <p className="snap-progress">Sending {progress.at} of {progress.total}…</p>
+                </div>
               )}
               {snap?.albumUrl && <a className="snap-album" href={snap.albumUrl} target="_blank" rel="noopener noreferrer">Open the shared album →</a>}
             </div>
           )}
         </div>
       </div>
+      {result && createPortal(
+        <div className="snap-done-wrap" onClick={() => setResult(null)}>
+          <div className="snap-done" role="dialog" aria-modal="true" aria-labelledby="snap-done-title" onClick={(e) => e.stopPropagation()}>
+            <span className={`snap-done-seal ${result.sent ? "" : "is-fail"}`} aria-hidden>
+              {result.sent
+                ? <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                : <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 7v6M12 17h.01" /></svg>}
+            </span>
+            <h3 id="snap-done-title" className="snap-done-title">{result.sent ? (result.failed ? "Almost there" : "Thank you!") : "Not sent"}</h3>
+            <p className="snap-done-text">
+              {result.sent
+                ? <>{result.sent === 1 ? "Your photo was" : result.sent === 2 && !result.failed ? "Both of your photos were" : result.failed ? `${result.sent} of your photos were` : `All ${result.sent} of your photos were`} sent to {couple}{guest.trim() ? `, ${guest.trim().split(" ")[0]}` : ""}.</>
+                : "Your photos couldn't be sent. Please check your connection and try again."}
+            </p>
+            {result.failed > 0 && result.sent > 0 && <p className="snap-done-warn">{result.failed} photo{result.failed === 1 ? "" : "s"} couldn&apos;t be sent{result.error ? ` (${result.error})` : ""}. You can try those again.</p>}
+            {result.sent > 0 && wallHere && (
+              <p className="snap-done-note">
+                {wedding.moments?.approval
+                  ? `They'll appear on the Shared Moments wall once ${couple} approve them.`
+                  : "They're now on the Shared Moments wall with everyone else's."}
+              </p>
+            )}
+            <div className="snap-done-actions">
+              {result.sent > 0 && wallHere && !wedding.moments?.approval && (
+                <button type="button" className="snap-done-main" onClick={toWall} autoFocus>
+                  See them on the wall
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+                </button>
+              )}
+              <button type="button" className={result.sent > 0 && wallHere && !wedding.moments?.approval ? "snap-done-alt" : "snap-done-main"} onClick={sendMore}>
+                {result.sent ? "Send more photos" : "Try again"}
+              </button>
+              <button type="button" className="snap-done-close" onClick={() => setResult(null)}>Close</button>
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
       {toast.node}
     </section>
   );
@@ -221,7 +269,7 @@ export default function SnapShare() {
 function ColHead({ n, title, sub }: { n: string; title: string; sub: string }) {
   return (
     <div className="snap-colhead">
-      <span className="snap-num">{n}</span>
+      {n && <span className="snap-num">{n}</span>}
       <h3>{title}</h3>
       <p>{sub}</p>
     </div>

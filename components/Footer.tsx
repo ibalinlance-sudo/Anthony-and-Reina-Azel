@@ -15,7 +15,7 @@ export default function Footer() {
   const hidden = useHiddenSections();
   const links = menuSections(wedding.layout?.order, hidden).map((s) => [SHORT[s.menu] ?? s.menu, s.anchor]);
   return (
-    <footer className="footer">
+    <footer id="footer" className="footer">
       <div className="footer-main">
         <span className="footer-seal"><Monogram /></span>
         <p className="footer-names">{wedding.bride} <span>&amp;</span> {wedding.groom}</p>

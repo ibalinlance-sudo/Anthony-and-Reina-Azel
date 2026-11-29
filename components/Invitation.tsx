@@ -1,27 +1,24 @@
 "use client";
 import { useWedding } from "./WeddingProvider";
-import { IconHeart } from "./Icons";
+import Monogram from "./Monogram";
 
-const hearts = [
-  { left: "12%", top: "18%", size: 18, delay: "0s" }, { left: "82%", top: "12%", size: 26, delay: "1.2s" },
-  { left: "46%", top: "78%", size: 30, delay: "0.6s" }, { left: "78%", top: "84%", size: 38, delay: "2s" },
-  { left: "8%", top: "70%", size: 22, delay: "3s" },
-];
-
+/** "With Grateful Hearts": a framed card with the monogram, the couple's full names, a flourish and the message. */
 export default function Invitation() {
   const wedding = useWedding();
   return (
-    <section className="invite center" style={{ position: "relative" }}>
-      {hearts.map((h, i) => (
-        <span key={i} className="heart" style={{ left: h.left, top: h.top, animationDelay: h.delay }} aria-hidden>
-          <IconHeart size={h.size} />
+    <section id="invitation" className="invite center">
+      <div className="invite-card narrow reveal">
+        <span className="invite-mono" aria-hidden><Monogram /></span>
+        <p className="eyebrow">With Grateful Hearts</p>
+        <p className="invite-names">{wedding.brideFull} <span className="amp">&amp;</span> {wedding.groomFull}</p>
+        <span className="invite-orn" aria-hidden>
+          <svg viewBox="0 0 160 14" fill="none" stroke="currentColor" strokeWidth=".8" strokeLinecap="round">
+            <path d="M8 7 H64 M96 7 H152" />
+            <path d="M80 2.5 L84.5 7 L80 11.5 L75.5 7 Z" fill="currentColor" fillOpacity=".25" />
+            <path d="M73 7 q -5 -5 -10 -2.5 q 4 3.5 10 2.5 Z M87 7 q 5 -5 10 -2.5 q -4 3.5 -10 2.5 Z" fill="currentColor" fillOpacity=".2" />
+          </svg>
         </span>
-      ))}
-      <div className="narrow" style={{ position: "relative" }}>
-        <p className="eyebrow reveal">With Grateful Hearts</p>
-        <div className="rule reveal" style={{ background: "var(--line)" }} />
-        <p className="invite-names reveal d1">{wedding.brideFull} <span className="amp">&amp;</span> {wedding.groomFull}</p>
-        <p className="invite-text reveal d2">{wedding.invitation}</p>
+        <p className="invite-text">{wedding.invitation}</p>
       </div>
     </section>
   );

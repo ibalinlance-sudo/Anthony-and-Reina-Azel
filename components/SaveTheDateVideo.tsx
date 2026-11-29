@@ -42,7 +42,6 @@ export default function SaveTheDateVideo() {
               <span className="vid-play" aria-hidden>
                 <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" /></svg>
               </span>
-              <span className="vid-cap">Watch our story</span>
             </button>
           )}
         </div>

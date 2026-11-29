@@ -1,4 +1,5 @@
 import { DEFAULT_ORDER } from "./sections";
+import type { CustomFont, FontRole, Sizes } from "./theme";
 // ─────────────────────────────────────────────────────────────
 //  ALL INVITATION CONTENT LIVES HERE — edit this file per client.
 // ─────────────────────────────────────────────────────────────
@@ -168,20 +169,21 @@ export const defaultWedding = {
     note: "Our ushers will be happy to help you find your seat.",
   },
 
+  // "Gentle Reminders": a row of small photos, then short titled notes. Add, edit and reorder them in the dashboard (Reminders).
   reminders: {
-    dos: [
-      "Please arrive early and be seated before the ceremony begins.",
-      "Kindly observe the solemnity of the ceremony.",
-      "Keep your phones on silent mode.",
-      "Be present and enjoy this special moment with us.",
-      "Feel free to take photos from your seat without blocking the view.",
-    ],
-    donts: [
-      "Please do not stand in the aisles or block the photographers.",
-      "Please refrain from using flash photography during the ceremony.",
-      "Kindly do not bring uninvited plus-ones — our seats are limited.",
-      "Please do not leave before the newlyweds' grand exit.",
-    ],
+    title: "Gentle Reminders",
+    intro: "A few thoughtful notes to help everyone enjoy our celebration.",
+    photos: [
+      "/images/portrait/couples%20(5).webp", "/images/portrait/couples%20(7).webp",
+      "/images/portrait/couples%20(9).webp", "/images/portrait/couples%20(12).webp",
+    ] as string[],
+    items: [
+      { title: "Arrival", text: "Please arrive at least 30 minutes early so you can find your seat and settle in before the ceremony begins. Thank you for being on time." },
+      { title: "Dress Code", text: "Kindly dress in our wedding palette — you’ll find the details in the Dress Code section above." },
+      { title: "Unplugged Ceremony", text: "Please keep your phones on silent and enjoy the moment with us. Our photographers will capture everything — kindly don’t step into the aisle or use flash." },
+      { title: "Seating", text: "Our seats are limited and reserved for the guests named on your invitation. We kindly ask that you don’t bring additional guests." },
+      { title: "Stay for the Celebration", text: "We’d love for you to stay until the newlyweds’ grand exit — the best moments are still to come." },
+    ] as { title: string; text: string }[],
   },
 
   thanks: {
@@ -209,10 +211,28 @@ export const defaultWedding = {
 
   // Snap & Share: page QR, share buttons and guest photo uploads (saved privately to a "Guest Photos" Drive folder).
   // albumUrl (optional): a shared album link (Google Photos / Drive) shown as "Open the shared album".
+  // Snap & Share section. Each part can be switched off in the dashboard (Photos & Video → Snap & Share).
   snap: {
+    eyebrow: "Snap & Share",
+    title: "Capture the Moments",
     intro: "Scan to open our invitation, share it with family and friends, and send us the photos you take on our day.",
     albumUrl: "",
-    uploads: true,
+    scan: true, // QR code + "Save QR"
+    share: true, // share buttons, copy link, hashtag
+    uploads: true, // guests send their photos
+  },
+
+  // "Shared Moments": photos guests sent from Snap & Share, shown on the site (dashboard → Snap & Share).
+  // The section appears on its own as soon as there is a guest photo to show (and stays away while there is none).
+  moments: {
+    enabled: true, // false = never on the site
+    approval: false, // true = only photos marked "Show" appear; false = every upload appears unless marked "Hide"
+    eyebrow: "From our guests",
+    title: "Shared Moments",
+    intro: "Our day through your eyes — thank you for every photo you sent us.",
+    count: "{n} photos shared", // the little badge under the intro ({n} = number of photos; empty = hidden)
+    byLabel: "Shared by", // above the guest's name on each print (empty = just the name)
+    cta: "Share your photos", // button under the wall, to Snap & Share's upload (empty = no button)
   },
 
   // Page layout: order of the sections between the hero and the footer, and which are switched off.
@@ -221,6 +241,39 @@ export const defaultWedding = {
     hidden: [] as string[],
     // sections left out on personal invite links (?to=…). RSVP by default: their Yes/No on the letter is their reply.
     inviteHidden: ["rsvp"] as string[],
+  },
+
+  // Fonts & colours (dashboard → Fonts & Colors). Empty = the original design. See lib/theme.ts.
+  theme: {
+    fonts: { display: "", body: "", script: "" } as Partial<Record<FontRole, string>>,
+    customFonts: [] as CustomFont[],
+    colors: {} as Record<string, string>,
+    sizes: {} as Sizes, // text sizes per part of the site, in % (Fonts & Colors → Text sizes)
+  },
+
+  // Opening screen (the envelope). Dashboard → Opening. Names, date, time and venue come from the other tabs.
+  opening: {
+    eyebrow: "Together with their families",
+    hint: "Tap the seal to open",
+    invited: "You are invited",
+    to: "to the wedding of",
+    showTime: true,
+    showVenue: true,
+    // lower part of the card (seen while it is drawn out, and when it pops up on "View Invitation")
+    cardNote: "Reception to follow",
+    showReception: true,
+    cardClosing: "We can't wait to celebrate with you",
+    showHashtag: true,
+    button: "View Invitation",
+    countdown: true,
+    countText: "to go", // "48 days to go"
+    todayText: "Today is the day",
+    // handwritten captions on the 12 collage prints (only the polaroids — 1, 3, 5, 7, 8, 10, 12 — show one)
+    captions: ["first chapter", "", "you & me", "", "forever", "", "us, always", "", "", "♡", "", "2027"] as string[],
+    bouquet: "/decoration/orchid-calla.webp", // transparent image over an envelope corner; "" = none (see BOUQUETS in lib/opening.ts)
+    bouquetSide: "left" as "left" | "right",
+    dust: true, // floating golden specks
+    colors: {} as Record<string, string>, // envelope / liner / seal colours, see lib/opening.ts ({} = original)
   },
 
   // Every photo on the site. Local defaults live in /public/images; dashboard uploads become /api/photo/<driveId>.
@@ -236,6 +289,10 @@ export const defaultWedding = {
       rsvp: { m: "/images/rsvp-m.webp", d: "/images/rsvp-d.webp" },
       thanks: { m: "/images/thanks-m.webp", d: "/images/thanks-d.webp" },
       card: { d: "/images/landscape/couples%20(24).webp" },
+      // photos fanned out of the envelope, either side of the card (opening screen)
+      envLeft: { m: "/images/portrait/couples%20(20).webp" },
+      envRight: { m: "/images/portrait/couples%20(22).webp" },
+      envCenter: { m: "/images/portrait/couples%20(21).webp" },
     } as Record<PhotoSlotKey, PhotoSlot>,
     // Save the Date top photo on phones: crossfades through these portrait photos (empty = use the slot above)
     savedateSlides: [
@@ -283,6 +340,9 @@ export const photoSlotInfo = {
   rsvp: "RSVP background",
   thanks: "Thank You background",
   card: "Invitation card (inside the envelope)",
+  envLeft: "Envelope photo — left of the card",
+  envRight: "Envelope photo — right of the card",
+  envCenter: "Envelope photo — center, in front",
 } as const;
 export type PhotoSlotKey = keyof typeof photoSlotInfo;
 

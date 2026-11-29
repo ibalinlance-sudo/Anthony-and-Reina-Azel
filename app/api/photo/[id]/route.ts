@@ -8,6 +8,10 @@ function sniff(b: Uint8Array): string | null {
   if (h(0) === 0x89 && h(1) === 0x50 && h(2) === 0x4e && h(3) === 0x47) return "image/png";
   if (h(0) === 0x52 && h(1) === 0x49 && h(8) === 0x57 && h(9) === 0x45) return "image/webp";
   if ((h(0) === 0x49 && h(1) === 0x44 && h(2) === 0x33) || (h(0) === 0xff && (h(1) & 0xe0) === 0xe0)) return "audio/mpeg";
+  if (h(0) === 0x77 && h(1) === 0x4f && h(2) === 0x46 && h(3) === 0x32) return "font/woff2"; // wOF2
+  if (h(0) === 0x77 && h(1) === 0x4f && h(2) === 0x46 && h(3) === 0x46) return "font/woff"; // wOFF
+  if (h(0) === 0x4f && h(1) === 0x54 && h(2) === 0x54 && h(3) === 0x4f) return "font/otf"; // OTTO
+  if ((h(0) === 0x00 && h(1) === 0x01 && h(2) === 0x00 && h(3) === 0x00) || (h(0) === 0x74 && h(1) === 0x72 && h(2) === 0x75 && h(3) === 0x65)) return "font/ttf";
   if (h(4) === 0x66 && h(5) === 0x74 && h(6) === 0x79 && h(7) === 0x70) return "audio/mp4";
   return null;
 }

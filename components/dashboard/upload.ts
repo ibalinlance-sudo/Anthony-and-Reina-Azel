@@ -46,3 +46,19 @@ export async function uploadFile(file: File, opts: Opts = {}): Promise<string> {
   if (!res.ok || !data.ok) throw new Error(data.error || `Upload failed (${res.status})`);
   return data.url as string;
 }
+
+/** Uploads a .ttf / .otf / .woff / .woff2 font as-is (no processing). */
+export async function uploadFont(file: File, mimeType: string): Promise<string> {
+  if (file.size > 4 * 1024 * 1024) throw new Error("Font file is larger than 4 MB.");
+  const res = await fetch("/api/admin/upload", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: file.name, mimeType, data: await blobToBase64(file) }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.ok) {
+    const old = /not allowed/i.test(String(data.error));
+    throw new Error(old ? "Your Google Apps Script doesn’t accept fonts yet. Paste the new google-apps-script/Code.gs and redeploy it (New version)." : data.error || `Upload failed (${res.status})`);
+  }
+  return data.url as string;
+}
