@@ -20,6 +20,14 @@ export async function getContent(opts: { fresh?: boolean } = {}): Promise<Loaded
     );
     if (!res.ok) return defaultWedding;
     const content = res.content ? mergeContent(defaultWedding, res.content) : { ...defaultWedding };
+    // A saved photo slot replaces the default one as a whole, so a phone/computer photo removed in the
+    // dashboard stays removed instead of falling back to the built-in default.
+    const savedSlots = (res.content as { photos?: { slots?: Record<string, unknown> } } | undefined)?.photos?.slots;
+    if (savedSlots && typeof savedSlots === "object") {
+      for (const [k, v] of Object.entries(savedSlots)) {
+        if (v && typeof v === "object" && !Array.isArray(v)) (content.photos.slots as Record<string, unknown>)[k] = { ...v };
+      }
+    }
     content.invites = normalizeInvites(res.invites); // [] until the Invites tab exists
     // the current Code.gs always sends `invites` (null when the tab is missing); older deployments don't send it
     const invitesSource: InvitesSource = Array.isArray(res.invites) ? "sheet" : res.invites === null ? "no-tab" : "old-script";

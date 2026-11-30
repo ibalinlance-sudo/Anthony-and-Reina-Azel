@@ -4,6 +4,13 @@ import { useWedding } from "./WeddingProvider";
 import Photo from "./Photo";
 import { IconChevron } from "./Icons";
 
+// Bold every "Semi formal / Formal" (any case/spacing) so the attire stands out.
+function highlightAttire(text: string) {
+  return text.split(/(semi[\s-]?formal\s*\/\s*formal)/gi).map((part, i) =>
+    i % 2 === 1 ? <strong key={i} className="attire-hl">{part}</strong> : part
+  );
+}
+
 export default function DressCode() {
   const wedding = useWedding();
   const [open, setOpen] = useState<number | null>(null);
@@ -22,7 +29,7 @@ export default function DressCode() {
       </div>
       <div className="section dress-body" style={{ paddingTop: 30 }}>
         <div className="narrow">
-          <p className="lead center reveal">{intro}</p>
+          <p className="lead center reveal">{highlightAttire(intro)}</p>
           <div className="motif reveal d1">
             {wedding.motif.map((c) => (
               <div key={c.hex} className="motif-item">
@@ -43,8 +50,8 @@ export default function DressCode() {
                     <div>
                       <div className="acc-content">
                         <div className="attire">
-                          <div><h4>Gentlemen</h4><p>{g.gentlemen}</p></div>
-                          <div><h4>Ladies</h4><p>{g.ladies}</p></div>
+                          <div><h4>Gentlemen</h4><p>{highlightAttire(g.gentlemen)}</p></div>
+                          <div><h4>Ladies</h4><p>{highlightAttire(g.ladies)}</p></div>
                         </div>
                         <div className="swatches">
                           <small>Palette</small>

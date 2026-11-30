@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useWedding, useHiddenSections } from "./WeddingProvider";
 import { weddingDate, weekdayOf } from "@/lib/date";
-import type { PhotoSlot } from "@/lib/wedding";
+import { defaultWedding, type PhotoSlot } from "@/lib/wedding";
 
 const SLIDE_MS = 6500;
 
@@ -26,7 +26,12 @@ export default function Hero() {
   const slides = (wedding.photos.heroSlides ?? [])
     .map((s): PhotoSlot => ({ m: taken.has(key(s.m)) ? undefined : s.m, d: taken.has(key(s.d)) ? undefined : s.d }))
     .filter((s) => s.m || s.d);
-  if (!slides.length) slides.push(wedding.photos.slots.hero ?? {});
+  // a Hero photo picked in the dashboard (Section photos) leads the slideshow; otherwise it's only the fallback
+  const hero = wedding.photos.slots.hero ?? {};
+  const defHero = defaultWedding.photos.slots.hero;
+  const lead: PhotoSlot = { m: hero.m !== defHero.m ? hero.m : undefined, d: hero.d !== defHero.d ? hero.d : undefined };
+  if (lead.m || lead.d) slides.unshift({ m: lead.m ?? slides[0]?.m ?? hero.m, d: lead.d ?? slides[0]?.d ?? hero.d });
+  if (!slides.length) slides.push(hero);
 
   useEffect(() => {
     const target = weddingDate(wedding);

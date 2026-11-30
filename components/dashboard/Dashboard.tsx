@@ -254,7 +254,7 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
                   fields={[{ key: "m", label: "Phone (portrait)", type: "photo" }, { key: "d", label: "Computer (landscape)", type: "photo" }]} />
               </Card>
               <Card title="Section photos">
-                <p className="db-hint">Each section can have a <b>portrait</b> photo for phones and a <b>landscape</b> one for computers. If only one is set, it&apos;s used everywhere.</p>
+                <p className="db-hint">Each section can have a <b>portrait</b> photo for phones and a <b>landscape</b> one for computers. If only one is set, it&apos;s used everywhere. A new <b>Hero</b> or <b>Save the Date</b> photo is shown first in its slideshow.</p>
                 <div className="db-slots">
                   {(Object.keys(photoSlotInfo) as PhotoSlotKey[]).filter((k) => !["ceremony", "reception", "card", "envLeft", "envRight", "envCenter"].includes(k)).map((k) => <SlotEditor key={k} c={c} slot={k} up={up} connected={connected} titled />)}
                 </div>

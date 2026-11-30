@@ -4,6 +4,7 @@ import { weddingParts, googleCalendarUrl, downloadIcs, weekdayOf } from "@/lib/d
 import Photo from "./Photo";
 import { useWedding } from "./WeddingProvider";
 import { IconCalendar } from "./Icons";
+import { defaultWedding } from "@/lib/wedding";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const DOW = ["S", "M", "T", "W", "T", "F", "S"];
@@ -26,7 +27,10 @@ export default function SaveTheDate() {
   });
 
   // phones: crossfade through the Save the Date slides (computers keep the landscape photo)
-  const slides = (wedding.photos.savedateSlides ?? []).filter(Boolean);
+  // a Save the Date phone photo picked in the dashboard (Section photos) leads the slideshow
+  const sdM = wedding.photos.slots.savedate?.m;
+  const customM = sdM && sdM !== defaultWedding.photos.slots.savedate.m ? sdM : undefined;
+  const slides = [customM, ...(wedding.photos.savedateSlides ?? []).filter((s) => s !== customM)].filter(Boolean) as string[];
   const [slide, setSlide] = useState(0);
   useEffect(() => {
     if (slides.length < 2) return;

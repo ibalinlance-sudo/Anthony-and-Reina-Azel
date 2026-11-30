@@ -73,6 +73,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .title em { font-style: italic; }
 .rule { width: 56px; height: 1px; background: var(--gold); margin: 18px auto 0; opacity: 0.8; }
 .lead { color: var(--ink-soft); font-size: 1.08rem; line-height: 1.9; }
+.attire-hl { font-weight: 700; color: var(--wine); }
 .center { text-align: center; }
 
 .section { position: relative; padding: clamp(80px, 12vw, 140px) 20px; }
