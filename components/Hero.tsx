@@ -23,14 +23,19 @@ export default function Hero() {
   const key = (u?: string) => { try { return u ? decodeURI(u) : ""; } catch { return u ?? ""; } };
   const sd = wedding.photos.slots.savedate ?? {};
   const taken = new Set([...(wedding.photos.savedateSlides ?? []), sd.m, sd.d].filter(Boolean).map(key));
+  // only the built-in default slides are de-duplicated; a photo picked in the dashboard is always shown
+  // (Save the Date's slides are phone photos, so de-duplicating picked ones hid them on phones only)
+  const builtIn = new Set(defaultWedding.photos.heroSlides.flatMap((s) => [s.m, s.d]).filter(Boolean).map(key));
+  const drop = (u?: string) => !!u && builtIn.has(key(u)) && taken.has(key(u));
   const slides = (wedding.photos.heroSlides ?? [])
-    .map((s): PhotoSlot => ({ m: taken.has(key(s.m)) ? undefined : s.m, d: taken.has(key(s.d)) ? undefined : s.d }))
+    .map((s): PhotoSlot => ({ m: drop(s.m) ? undefined : s.m || undefined, d: drop(s.d) ? undefined : s.d || undefined }))
     .filter((s) => s.m || s.d);
-  // a Hero photo picked in the dashboard (Section photos) leads the slideshow; otherwise it's only the fallback
+  // a Hero photo picked in the dashboard (Section photos) leads the slideshow; otherwise it's only the fallback.
+  // If only one of phone/computer was picked, it's used on both (as the dashboard says).
   const hero = wedding.photos.slots.hero ?? {};
   const defHero = defaultWedding.photos.slots.hero;
   const lead: PhotoSlot = { m: hero.m !== defHero.m ? hero.m : undefined, d: hero.d !== defHero.d ? hero.d : undefined };
-  if (lead.m || lead.d) slides.unshift({ m: lead.m ?? slides[0]?.m ?? hero.m, d: lead.d ?? slides[0]?.d ?? hero.d });
+  if (lead.m || lead.d) slides.unshift({ m: lead.m ?? lead.d, d: lead.d ?? lead.m });
   if (!slides.length) slides.push(hero);
 
   useEffect(() => {
