@@ -85,23 +85,51 @@ export const defaultWedding = {
     { time: "7:00 PM", label: "End of Program" },
   ] as { time: string; label: string; note?: string }[],
 
-  // Color motif
+  // Where to Stay: recommended hotels for out-of-town guests (the section hides itself when the list is empty)
+  accommodation: {
+    eyebrow: "For Our Out-of-Town Guests",
+    title: "Where to Stay",
+    intro:
+      "Travelling from afar to celebrate with us? We are so grateful, and we want you to rest well. Here is a place in Lipa City we recommend for a comfortable stay, close to both the ceremony and the reception.",
+    note: "Rooms may fill up around the wedding date, so we suggest booking early. If you need any help planning your stay, don’t hesitate to reach out to us.",
+    hotels: [
+      {
+        name: "Jet Hotel Lipa City",
+        address: "Lipa City, Batangas",
+        mapUrl: "https://maps.app.goo.gl/C8gXdVwGZb3GjBCd7",
+        note: "A cozy, convenient home base in the city, so you can relax and recharge before and after the celebration.",
+        images: ["/images/details/Hotel.jpg", "/images/details/Hotel2.jpg"],
+        hidden: false,
+      },
+    ] as Hotel[],
+  },
+
   motif: [
-    { name: "Olive Green", hex: "#9DA261" },
-    { name: "Blush Pink", hex: "#E7B0AA" },
-    { name: "Dusty Rose", hex: "#C37A80" },
-    { name: "Wine", hex: "#5A1D2A" },
+    { name: "Olive Green", hex: "#6B6B1E" },
+    { name: "Sage Green", hex: "#9CAB62" },
+    { name: "Blush Pink", hex: "#F2B5A8" },
+    { name: "Dusty Rose", hex: "#D27A72" },
+    { name: "Light Brown", hex: "#C49A72" },
+    { name: "Burgundy", hex: "#7A1F2B" },
+    { name: "Gray", hex: "#8A8A88" },
   ],
 
   dressCode: {
-    intro:
-      "Attire: Semi Formal / Formal. To our guests, while we truly appreciate your personal style, we kindly request for you to wear semi formal/formal attire in these color shades. We can’t wait to see you!",
+    subtitle: "For our guests", // under the title; "" = none
+    guideImage: "/images/details/AttireGuide.png", // attire illustration under the banner; "" = none
+    showGuide: true,
+    kind: "Semi Formal/Formal", // heading above the color circles; "" = none
+    showMotif: true, // the color circles
+    intro: "You may choose any of the colors above in a semi-formal or formal attire.", // "" = none
+    showGroups: true, // the Principal Sponsors / Guests dropdowns
     groups: [
       {
         title: "Principal Sponsors",
         gentlemen: "Ninongs — Black suit and pants",
         ladies: "Ninangs — Neutral color gown",
         colors: ["#181818", "#D8C7B5", "#B9A38E"],
+        image: "",
+        hidden: false,
       },
       {
         title: "Guests",
@@ -109,8 +137,10 @@ export const defaultWedding = {
         ladies: "Semi formal / formal attire in our color shades",
         colors: ["#9DA261", "#E7B0AA", "#C37A80", "#5A1D2A"],
         note: "Please do not wear white.",
+        image: "",
+        hidden: false,
       },
-    ],
+    ] as DressGroup[],
   },
 
   // Personal letter shown when the link has ?to=<slug> (slug = full name, lowercased, dashes).
@@ -284,6 +314,7 @@ export const defaultWedding = {
       savedate: { m: "/images/savedate-m.webp", d: "/images/savedate-d.webp" },
       ceremony: { d: "/images/ceremony-d.webp" },
       reception: { d: "/images/reception-d.webp" },
+      stay: { m: "/images/portrait/couples%20(3).webp", d: "/images/landscape/couples%20(3).webp" },
       dresscode: { m: "/images/dresscode-m.webp", d: "/images/dresscode-d.webp" },
       entourage: { m: "/images/entourage-m.webp", d: "/images/entourage-d.webp" },
       rsvp: { m: "/images/rsvp-m.webp", d: "/images/rsvp-d.webp" },
@@ -320,6 +351,10 @@ export const defaultWedding = {
 };
 
 export type PhotoSlot = { m?: string; d?: string };
+/** A recommended place to stay (Where to Stay section). */
+export type Hotel = { name: string; address: string; mapUrl: string; note?: string; images: string[]; hidden?: boolean };
+/** One dropdown in the Dress Code section (Principal Sponsors, Guests, …). */
+export type DressGroup = { title: string; gentlemen: string; ladies: string; colors: string[]; note?: string; image?: string; hidden?: boolean };
 export type StoryChapter = { when: string; title: string; text: string; image: string; side?: "auto" | "left" | "right" };
 /** Which side a chapter's photo sits on: alternating, unless the chapter sets it. */
 export const photoSide = (c: StoryChapter, i: number): "left" | "right" =>
@@ -335,6 +370,7 @@ export const photoSlotInfo = {
   savedate: "Save the Date background",
   ceremony: "Ceremony venue",
   reception: "Reception venue",
+  stay: "Where to Stay banner",
   dresscode: "Dress Code banner",
   entourage: "Entourage banner",
   rsvp: "RSVP background",

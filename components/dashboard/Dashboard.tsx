@@ -15,13 +15,15 @@ import StoryEditor from "./StoryEditor";
 import ThemeEditor from "./ThemeEditor";
 import OpeningEditor, { SlotEditor } from "./OpeningEditor";
 import SnapEditor from "./SnapEditor";
+import DressCodeEditor from "./DressCodeEditor";
+import StayEditor from "./StayEditor";
 
 const NAV = [
-  ["couple", "Couple & Date"], ["opening", "Opening"], ["layout", "Page Layout"], ["style", "Fonts & Colors"], ["venues", "Ceremony & Reception"], ["photos", "Photos & Video"], ["snap", "Snap & Share"], ["story", "Love Story"], ["dress", "Dress Code"],
+  ["couple", "Couple & Date"], ["opening", "Opening"], ["layout", "Page Layout"], ["style", "Fonts & Colors"], ["venues", "Ceremony & Reception"], ["photos", "Photos & Video"], ["snap", "Snap & Share"], ["story", "Love Story"], ["stay", "Where to Stay"], ["dress", "Dress Code"],
   ["entourage", "Entourage"], ["invites", "Personal Invites"], ["messages", "Messages"], ["rsvp", "Reminders"],
   ["gifts", "Gifts"], ["music", "Music"], ["responses", "RSVP Responses"],
 ] as const;
-const SHORT: Partial<Record<Tab, string>> = { photos: "Photos", snap: "Snap", layout: "Layout", style: "Style", venues: "Venues", invites: "Invites", rsvp: "Reminders", responses: "Responses" };
+const SHORT: Partial<Record<Tab, string>> = { stay: "Stay", photos: "Photos", snap: "Snap", layout: "Layout", style: "Style", venues: "Venues", invites: "Invites", rsvp: "Reminders", responses: "Responses" };
 type Tab = (typeof NAV)[number][0];
 
 // "2027-05-14T13:30:00+08:00" <-> "2027-05-14T13:30" for <input type="datetime-local">
@@ -298,27 +300,8 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
               </Card>
             </Section>
           )}
-          {tab === "dress" && (
-            <Section id="dress" title="Dress Code">
-              <Card>
-                <Area label="Introduction" value={c.dressCode.intro} onChange={(v) => up((d) => { d.dressCode.intro = v; })} />
-              </Card>
-              <Card title="Color motif">
-                <ObjectList label="Colors" items={c.motif} onChange={(v) => up((d) => { d.motif = v; })}
-                  make={() => ({ name: "", hex: "#c5aa83" })} titleOf={(it) => it.name} subOf={(it) => it.hex}
-                  fields={[{ key: "name", label: "Name" }, { key: "hex", label: "Color", type: "color" }]} />
-              </Card>
-              <Card title="Attire by group">
-                <ObjectList label="Groups" items={c.dressCode.groups as Wedding["dressCode"]["groups"][number][]}
-                  onChange={(v) => up((d) => { d.dressCode.groups = v; })}
-                  make={() => ({ title: "", gentlemen: "", ladies: "", colors: [], note: "" })} titleOf={(it) => it.title}
-                  fields={[
-                    { key: "title", label: "Group", wide: true }, { key: "gentlemen", label: "Gentlemen" }, { key: "ladies", label: "Ladies" },
-                    { key: "colors", label: "Palette", type: "colors" }, { key: "note", label: "Note (optional)", wide: true },
-                  ]} />
-              </Card>
-            </Section>
-          )}
+          {tab === "stay" && <StayEditor c={c} up={up} connected={connected} />}
+          {tab === "dress" && <DressCodeEditor c={c} up={up} connected={connected} />}
 
           {tab === "entourage" && (
             <Section id="entourage" title="Entourage"

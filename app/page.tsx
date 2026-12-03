@@ -7,6 +7,7 @@ import SaveTheDateVideo from "@/components/SaveTheDateVideo";
 import LoveStory from "@/components/LoveStory";
 import Venues from "@/components/Venues";
 import DressCode from "@/components/DressCode";
+import WhereToStay from "@/components/WhereToStay";
 import Entourage from "@/components/Entourage";
 import Gallery from "@/components/Gallery";
 import SnapShare from "@/components/SnapShare";
@@ -42,6 +43,7 @@ const BLOCKS: Record<SectionKey, () => React.ReactNode> = {
   video: () => <SaveTheDateVideo />,
   story: () => <LoveStory />,
   venues: () => <Venues />,
+  stay: () => <WhereToStay />,
   dresscode: () => <DressCode />,
   entourage: () => <Entourage />,
   gallery: () => <Gallery />,

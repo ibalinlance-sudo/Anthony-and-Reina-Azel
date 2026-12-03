@@ -7,6 +7,7 @@ export const SECTIONS = [
   { key: "playlist", label: "Wedding playlist", note: "Favourite songs (YouTube) — add them in Music", anchor: "playlist", menu: "Playlist", edit: "music" },
   { key: "story", label: "Love story", note: "Timeline of chapters — edit in Love Story", anchor: "love-story", menu: "Love Story", edit: "story" },
   { key: "venues", label: "Ceremony & Reception", note: "With map QR codes and the day timeline", anchor: "details", menu: "Ceremony & Reception", edit: "venues" },
+  { key: "stay", label: "Where to Stay", note: "Recommended hotels — edit in Where to Stay", anchor: "where-to-stay", menu: "Where to Stay", edit: "stay" },
   { key: "dresscode", label: "Dress Code", anchor: "dress-code", menu: "Dress Code", edit: "dress" },
   { key: "entourage", label: "Entourage", anchor: "entourage", menu: "Entourage", edit: "entourage" },
   { key: "gallery", label: "Gallery & hashtag", anchor: "gallery", menu: "Gallery", edit: "photos" },

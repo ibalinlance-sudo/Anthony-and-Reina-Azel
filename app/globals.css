@@ -998,13 +998,30 @@ h1, h2, h3, h4, p { margin: 0; }
   .tl::before, .tl li { transform: none !important; opacity: 1 !important; transition: none; }
 }
 
+/* ─── Where to Stay (cards reuse the venue styles) ─── */
+.stay-intro { max-width: 640px; margin: 0 auto 40px; }
+.stay-list.is-single { max-width: 470px; grid-template-columns: 1fr; }
+.stay-note { margin-top: 12px; font-family: var(--font-display); font-style: italic; color: var(--ink-soft); font-size: .98rem; line-height: 1.6; }
+.stay-foot { max-width: 600px; margin: 36px auto 0; text-align: center; font-style: italic; color: var(--muted); font-size: 1rem; line-height: 1.7; }
+
 /* ─── Dress code ─── */
 .dress-hero { position: relative; height: clamp(420px, 70vh, 640px); display: flex; align-items: flex-end; justify-content: center; text-align: center; padding-bottom: 40px; }
-.dress-hero .shade { background: linear-gradient(180deg, rgba(245, 231, 228, 0) 35%, rgba(245, 231, 228, 0.82) 78%, var(--cream) 100%); }
+/* the photo fades out into the cream below (mask), so there is no visible edge under the heading */
+.dress-hero .bg-photo { -webkit-mask: linear-gradient(180deg, #000 40%, transparent 96%); mask: linear-gradient(180deg, #000 40%, transparent 96%); }
+.dress-hero .shade { inset: 0 0 -2px; background: linear-gradient(180deg, rgba(246, 234, 231, 0) 35%, rgba(246, 234, 231, 0.75) 72%, var(--cream) 96%); }
 .dress-hero .inner { position: relative; z-index: 2; }
 .dress-hero .eyebrow { color: var(--ink-soft); }
 .dress-hero .title { font-size: clamp(2.6rem, 10vw, 4.2rem); }
-.dress-body { padding-top: 10px; }
+.dress-hero.no-photo { height: auto; padding-top: clamp(80px, 12vw, 140px); }
+.dress-body { text-align: center; }
+.dress-sub { margin-top: 14px; font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.28em; font-size: 0.85rem; color: var(--ink-soft); }
+.dress-figures { max-width: 1100px; margin: 30px auto 0; }
+.dress-figures img { display: block; width: 100%; height: auto; }
+.dress-kind { display: flex; align-items: center; gap: 18px; margin-top: 40px; font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.08em; font-size: clamp(1rem, 3.6vw, 1.3rem); color: var(--wine); }
+.dress-kind::before, .dress-kind::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.dress-note { margin-top: 30px; font-style: italic; color: var(--ink-soft); font-size: 1.05rem; }
+.dress-body .acc { text-align: left; }
+.acc-img { display: block; width: 100%; height: auto; border-radius: 6px; margin-bottom: 20px; }
 .acc { border-top: 1px solid var(--line); margin-top: 44px; }
 .acc-item { border-bottom: 1px solid var(--line); }
 .acc-btn {

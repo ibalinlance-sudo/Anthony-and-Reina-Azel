@@ -26,7 +26,7 @@ export function QR({ value, label }: { value: string; label: string }) {
 }
 
 /** Photo slideshow: soft crossfade with a gentle zoom, every 5 seconds. */
-function VenueSlides({ images, alt, delay }: { images: string[]; alt: string; delay: number }) {
+export function VenueSlides({ images, alt, delay }: { images: string[]; alt: string; delay: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const [[idx, prev], setPair] = useState<[number, number | null]>([0, null]);
   const [visible, setVisible] = useState(false);
