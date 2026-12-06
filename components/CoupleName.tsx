@@ -6,7 +6,7 @@ import { useWedding } from "./WeddingProvider";
 export default function CoupleName({ tone = "ink", className = "", amp = "&" }: { tone?: "ink" | "light"; className?: string; amp?: string }) {
   const w = useWedding();
   const src = w.nameImage;
-  if (!src) return <>{w.bride} <span className="amp">{amp}</span> {w.groom}</>;
+  if (!src) return <>{w.groom} <span className="amp">{amp}</span> {w.bride}</>;
   const label = `${w.groom} and ${w.bride}`; // as the lettering reads
   if (tone === "ink") return <img className={`couple-name ${className}`} src={src} alt={label} decoding="async" />;
   const mask = `url("${src}")`;

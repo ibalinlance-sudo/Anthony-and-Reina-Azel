@@ -91,7 +91,7 @@ export default function Hero() {
         {slides.map((s, i) => (
           <picture key={i} className={`hero-slide ${i === slide ? "on" : ""}`}>
             {s.m && s.d && <source media="(min-width: 760px)" srcSet={s.d} />}
-            <img src={s.m ?? s.d} alt={i === 0 ? `${wedding.bride} and ${wedding.groom}` : ""}
+            <img src={s.m ?? s.d} alt={i === 0 ? `${wedding.groom} and ${wedding.bride}` : ""}
               loading={i < 2 ? "eager" : "lazy"} decoding="async" fetchPriority={i === 0 ? "high" : "auto"} />
           </picture>
         ))}

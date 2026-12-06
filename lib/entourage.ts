@@ -20,9 +20,9 @@ export const GROUPS: { key: Group; label: string; add: string }[] = [
   { key: "veilSponsors", label: "Veil Sponsors", add: "Add veil sponsor" },
   { key: "cordSponsors", label: "Cord Sponsors", add: "Add cord sponsor" },
   { key: "bestMan", label: "Best Man", add: "Add best man" },
-  { key: "maidOfHonor", label: "Matron of Honor", add: "Add matron of honor" },
+  { key: "maidOfHonor", label: "Maid of Honor", add: "Add maid of honor" },
   { key: "groomSquad", label: "Groomsmen", add: "Add groomsman" },
-  { key: "brideSquad", label: "Bridesmaid", add: "Add bridesmaid" },
+  { key: "brideSquad", label: "Bridesmaids", add: "Add bridesmaid" },
   { key: "bearers", label: "Bearers", add: "Add bearer" },
   { key: "flowerGirls", label: "Flower Girls", add: "Add flower girl" },
   { key: "custom", label: "Other roles", add: "Add person" },
@@ -84,7 +84,7 @@ export function roleFor(s: Slot, w: Pick<Wedding, "groom" | "bride">): string {
     case "veilSponsors": return "our veil sponsor";
     case "cordSponsors": return "our cord sponsor";
     case "bestMan": return `${w.groom}’s Best Man`;
-    case "maidOfHonor": return `${w.bride}’s Matron of Honor`;
+    case "maidOfHonor": return `${w.bride}’s Maid of Honor`;
     case "groomSquad": return "one of our groomsmen";
     case "brideSquad": return "one of our bridesmaids";
     case "bearers": return `our ${(s.sub || "Bearer").trim().toLowerCase().replace(/^bible\b/, "Bible")}`;

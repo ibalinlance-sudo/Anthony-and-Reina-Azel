@@ -62,12 +62,21 @@ export function VenueSlides({ images, alt, delay }: { images: string[]; alt: str
   );
 }
 
-function Venue({ v, i }: { v: ReturnType<typeof useWedding>["ceremony"]; i: number }) {
+type VenueInfo = ReturnType<typeof useWedding>["reception"] & { credit?: string; creditUrl?: string };
+
+function Venue({ v, i }: { v: VenueInfo; i: number }) {
   const slot = usePhotoSlot(v.image);
   const images = v.images?.length ? v.images : [slot.d ?? slot.m].filter(Boolean) as string[];
   return (
     <article className={`venue reveal d${i + 1}`}>
-      {images.length > 0 && <VenueSlides images={images} alt={v.name} delay={SLIDE_MS} />}
+      {images.length > 0 && (
+        <div className="venue-media">
+          <VenueSlides images={images} alt={v.name} delay={SLIDE_MS} />
+          {v.credit && v.images?.length > 0 && (
+            <a className="spot-credit" href={v.creditUrl || undefined} target="_blank" rel="noopener noreferrer">Photo: {v.credit}</a>
+          )}
+        </div>
+      )}
       <div className="venue-body">
         <div className="venue-top">
           <span className="venue-label">{v.label}</span>
@@ -107,7 +116,7 @@ export default function Venues() {
         </header>
 
         <div className="venues">
-          {[wedding.ceremony, wedding.reception].map((v, i) => <Venue key={v.label} v={v} i={i} />)}
+          {([wedding.ceremony, wedding.reception] as VenueInfo[]).map((v, i) => <Venue key={v.label} v={v} i={i} />)}
         </div>
 
         {wedding.schedule.length > 0 && (

@@ -52,18 +52,18 @@ export const googleCssUrl = (names: string[], full = true) =>
   `https://fonts.googleapis.com/css2?${names.map((n) => `family=${n.replace(/ /g, "+")}${full ? ":ital,wght@0,400;0,600;1,400" : ""}`).join("&")}&display=swap`;
 
 export const COLOR_VARS: { key: string; label: string; hint: string; def: string }[] = [
-  { key: "brown", label: "Main dark color", hint: "Headings, buttons, footer and dark panels", def: "#0e1452" },
-  { key: "wine", label: "Ink accent", hint: "Script titles and letter ink", def: "#0e1452" },
-  { key: "olive-dark", label: "Deep accent", hint: "Buttons, borders and the envelope shade", def: "#273258" },
-  { key: "olive", label: "Accent", hint: "Envelope and decorative lines", def: "#34406f" },
-  { key: "gold", label: "Highlight", hint: "Small ornaments and dividers", def: "#d2662f" },
-  { key: "gold-soft", label: "Soft highlight", hint: "Orange accents and countdown text", def: "#e08a5a" },
-  { key: "blush-soft", label: "Blush", hint: "Soft peach backgrounds", def: "#f3e3d6" },
-  { key: "ivory", label: "Page background", hint: "The main background of the site", def: "#f8f6ee" },
-  { key: "cream", label: "Light background", hint: "Cards and alternate sections", def: "#f2eee0" },
-  { key: "ink", label: "Text", hint: "Main text color", def: "#14183f" },
-  { key: "ink-soft", label: "Soft text", hint: "Secondary text", def: "#444a66" },
-  { key: "muted", label: "Muted text", hint: "Small captions and notes", def: "#6c718a" },
+  { key: "brown", label: "Main dark color", hint: "Headings, buttons, footer and dark panels", def: "#0f4a32" },
+  { key: "wine", label: "Ink accent", hint: "Script titles and letter ink", def: "#0f4a32" },
+  { key: "olive-dark", label: "Deep accent", hint: "Buttons, borders and the envelope shade", def: "#2f5843" },
+  { key: "olive", label: "Accent", hint: "Envelope and decorative lines", def: "#6f8b66" },
+  { key: "gold", label: "Highlight", hint: "Small ornaments and dividers", def: "#b8955a" },
+  { key: "gold-soft", label: "Soft highlight", hint: "Gold accents and countdown text", def: "#d2b67f" },
+  { key: "blush-soft", label: "Soft sage", hint: "Soft sage backgrounds", def: "#e9ecdc" },
+  { key: "ivory", label: "Page background", hint: "The main background of the site", def: "#f7f3e8" },
+  { key: "cream", label: "Light background", hint: "Cards and alternate sections", def: "#efe8d6" },
+  { key: "ink", label: "Text", hint: "Main text color", def: "#1b2b23" },
+  { key: "ink-soft", label: "Soft text", hint: "Secondary text", def: "#46524b" },
+  { key: "muted", label: "Muted text", hint: "Small captions and notes", def: "#7b7f78" },
 ];
 
 const HEX = /^#[0-9a-f]{6}$/i;

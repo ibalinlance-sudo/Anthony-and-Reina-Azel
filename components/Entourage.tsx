@@ -32,11 +32,11 @@ function Pair({ left, right }: { left?: Col; right?: Col }) {
 /** One heading over two mirrored name columns (Principal Sponsors: ninongs | ninangs). */
 function Split({ title, left, right }: { title: string; left: string[]; right: string[] }) {
   if (!left.length && !right.length) return null;
-  // only one side filled in (e.g. everyone entered as "Principal Sponsor"): still two columns, split evenly
+  // only one side filled in (everyone entered as "Principal Sponsor"): sponsors are listed as couples, so the 1st, 3rd, 5th…
+  // go left and the 2nd, 4th, 6th… right — each couple faces each other across the centre
   if (!left.length || !right.length) {
     const all = left.length ? left : right;
-    const half = Math.ceil(all.length / 2);
-    if (all.length > 1) [left, right] = [all.slice(0, half), all.slice(half)];
+    if (all.length > 1) [left, right] = [all.filter((_, i) => i % 2 === 0), all.filter((_, i) => i % 2 === 1)];
   }
   if (!right.length) return <Single col={{ title, names: left }} />;
   return (
@@ -113,8 +113,8 @@ export default function Entourage() {
             { title: "Veil Sponsors", names: names("veilSponsors") },
             { title: "Cord Sponsors", names: names("cordSponsors") },
           ]} />
-          <Pair left={{ title: "Best Man", names: names("bestMan") }} right={{ title: "Matron of Honor", names: names("maidOfHonor") }} />
-          <Pair left={{ title: "Groomsmen", names: names("groomSquad") }} right={{ title: "Bridesmaid", names: names("brideSquad") }} />
+          <Pair left={{ title: "Best Man", names: names("bestMan") }} right={{ title: "Maid of Honor", names: names("maidOfHonor") }} />
+          <Pair left={{ title: "Groomsmen", names: names("groomSquad") }} right={{ title: "Bridesmaids", names: names("brideSquad") }} />
           {chunks(bearers.filter((b) => b.names.length), 3).map((row, i) => <Trio key={`b${i}`} cols={row} />)}
           {g.flowerGirls.length > 0 && <Single col={{ title: "Flower Girls", names: names("flowerGirls") }} />}
           {chunks(extra, 3).map((row, i) => <Trio key={`x${i}`} cols={row} />)}

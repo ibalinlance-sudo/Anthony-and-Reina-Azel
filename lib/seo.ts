@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { defaultWedding, findInvite, type Wedding } from "./wedding";
+import { weekdayOf } from "./date";
 
 // Link previews need absolute URLs. Set NEXT_PUBLIC_SITE_URL to the live address (e.g. https://chanandpia.com);
 // on Vercel the production domain is picked up automatically.
@@ -16,16 +17,16 @@ export function shareMeta(w: Wedding, to?: string | null): Metadata {
   // the old template default counts as "not chosen", so an earlier dashboard save still gets the new preview
   const chosen = w.meta.image && !LEGACY_IMAGES.has(w.meta.image) ? w.meta.image : "";
   const img = chosen || defaultWedding.meta.image || w.photos.slots.hero.d || w.photos.slots.hero.m;
-  const couple = `${w.bride} & ${w.groom}`;
+  const couple = `${w.groom} & ${w.bride}`;
   const invite = findInvite(w, to ?? null);
   const nick = invite ? invite.nickname.trim() || invite.name.trim().split(/\s+/)[0] : "";
 
   // a personal link keeps the question a surprise: it only says there is one, just for them
   const title = invite ? `${nick}, ${couple} have a special question for you` : w.meta.title;
   const description = invite
-    ? `We’re getting married on ${w.dateLabel}! Open your personal invitation from ${couple}.`
+    ? `We’re getting married on ${weekdayOf(w)}, ${w.dateLabel}! Open your personal invitation from ${couple}.`
     : w.meta.description;
-  const alt = `${couple} — ${w.dateLabel}`;
+  const alt = `${couple} — wedding invitation · ${weekdayOf(w)}, ${w.dateLabel} · ${w.ceremony.name}`;
   const type = img?.endsWith(".png") ? "image/png" : img?.endsWith(".webp") ? "image/webp" : "image/jpeg";
   // the built-in picture's real size; any other picture is declared at the usual 1200×630
   const own = img === defaultWedding.meta.image;
@@ -45,7 +46,7 @@ export function shareMeta(w: Wedding, to?: string | null): Metadata {
 
 /** schema.org Event for search engines: the ceremony, with the reception venue as a second location. */
 export function eventJsonLd(w: Wedding) {
-  const couple = `${w.bride} & ${w.groom}`;
+  const couple = `${w.groom} & ${w.bride}`;
   const place = (v: { name: string; address: string }) => ({ "@type": "Place", name: v.name, address: v.address });
   const img = (w.meta.image && !LEGACY_IMAGES.has(w.meta.image) ? w.meta.image : defaultWedding.meta.image) || w.photos.slots.hero.d || w.photos.slots.hero.m;
   return {
@@ -59,6 +60,6 @@ export function eventJsonLd(w: Wedding) {
     location: [place(w.ceremony), place(w.reception)],
     image: img ? [abs(img)] : undefined,
     url: abs("/"),
-    organizer: { "@type": "Person", name: `${w.brideFull || w.bride} & ${w.groomFull || w.groom}`, url: abs("/") },
+    organizer: { "@type": "Person", name: `${w.groomFull || w.groom} & ${w.brideFull || w.bride}`, url: abs("/") },
   };
 }

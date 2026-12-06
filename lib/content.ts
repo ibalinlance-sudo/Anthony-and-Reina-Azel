@@ -28,7 +28,8 @@ export async function getContent(opts: { fresh?: boolean } = {}): Promise<Loaded
         if (v && typeof v === "object" && !Array.isArray(v)) (content.photos.slots as Record<string, unknown>)[k] = { ...v };
       }
     }
-    content.invites = normalizeInvites(res.invites); // [] until the Invites tab exists
+    const sheetInvites = normalizeInvites(res.invites); // [] until the Invites tab exists
+    content.invites = sheetInvites.length ? sheetInvites : defaultWedding.invites; // the built-in entourage until the tab has names
     // the current Code.gs always sends `invites` (null when the tab is missing); older deployments don't send it
     const invitesSource: InvitesSource = Array.isArray(res.invites) ? "sheet" : res.invites === null ? "no-tab" : "old-script";
     if (invitesSource !== "sheet") console.warn(`Invite names not loaded from Google: ${invitesSource === "no-tab" ? "the sheet has no \"Invites\" tab — run setup() in Apps Script" : "the deployed Apps Script is an older version — redeploy google-apps-script/Code.gs as a New version"}.`);
