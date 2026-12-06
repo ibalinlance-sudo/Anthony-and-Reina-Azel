@@ -38,3 +38,23 @@ export function shareMeta(w: Wedding, to?: string | null): Metadata {
     twitter: { card: "summary_large_image", title, description, images: img ? [{ url: abs(img), alt }] : [] },
   };
 }
+
+/** schema.org Event for search engines: the ceremony, with the reception venue as a second location. */
+export function eventJsonLd(w: Wedding) {
+  const couple = `${w.bride} & ${w.groom}`;
+  const place = (v: { name: string; address: string }) => ({ "@type": "Place", name: v.name, address: v.address });
+  const img = w.meta.image || w.photos.slots.hero.d || w.photos.slots.hero.m;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: `The Wedding of ${couple}`,
+    description: w.meta.description,
+    startDate: w.dateISO,
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    location: [place(w.ceremony), place(w.reception)],
+    image: img ? [abs(img)] : undefined,
+    url: abs("/"),
+    organizer: { "@type": "Person", name: `${w.brideFull || w.bride} & ${w.groomFull || w.groom}`, url: abs("/") },
+  };
+}

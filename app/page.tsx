@@ -8,6 +8,7 @@ import LoveStory from "@/components/LoveStory";
 import Venues from "@/components/Venues";
 import DressCode from "@/components/DressCode";
 import WhereToStay from "@/components/WhereToStay";
+import Explore from "@/components/Explore";
 import Entourage from "@/components/Entourage";
 import Gallery from "@/components/Gallery";
 import SnapShare from "@/components/SnapShare";
@@ -21,13 +22,14 @@ import ThankYou from "@/components/ThankYou";
 import Gifts from "@/components/Gifts";
 import Footer from "@/components/Footer";
 import RevealObserver from "@/components/RevealObserver";
+import Particles from "@/components/Particles";
 import { WeddingProvider } from "@/components/WeddingProvider";
 import { getContent } from "@/lib/content";
 import { findInvite, forClient } from "@/lib/wedding";
 import { normalizeOrder, type SectionKey } from "@/lib/sections";
 import { autoHiddenSections } from "@/lib/autoHidden";
 import { momentsForPage } from "@/lib/guestPhotos";
-import { shareMeta } from "@/lib/seo";
+import { eventJsonLd, shareMeta } from "@/lib/seo";
 import type { Metadata } from "next";
 
 // A personal link (?to=<slug>) gets its own preview: "Tito Orly, Chan & Pia have a special question for you".
@@ -44,6 +46,7 @@ const BLOCKS: Record<SectionKey, () => React.ReactNode> = {
   story: () => <LoveStory />,
   venues: () => <Venues />,
   stay: () => <WhereToStay />,
+  explore: () => <Explore />,
   dresscode: () => <DressCode />,
   entourage: () => <Entourage />,
   gallery: () => <Gallery />,
@@ -74,6 +77,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
   const order = normalizeOrder(content.layout?.order).filter((k) => !hidden.has(k) || (k === "moments" && momentsOn));
   return (
     <WeddingProvider value={content}>
+      {/* "<" escaped so text from the dashboard can never close the script tag */}
+      {!invite && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd(loaded)).replace(/</g, "\\u003c") }} />}
       <Opening />
       <main>
         <Hero />
@@ -81,6 +86,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
       </main>
       <Footer />
       <RevealObserver />
+      <Particles />
     </WeddingProvider>
   );
 }

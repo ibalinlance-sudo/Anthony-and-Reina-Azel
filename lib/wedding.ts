@@ -5,23 +5,26 @@ import type { CustomFont, FontRole, Sizes } from "./theme";
 // ─────────────────────────────────────────────────────────────
 
 export const defaultWedding = {
-  // The site shows the bride first: "Cath & Gener"
-  groom: "Gener",
-  bride: "Cath",
-  groomFull: "Gener", // TODO: full names for the invitation card
-  brideFull: "Cath",
+  // The site shows the bride first: "Gayle & Carlo"
+  groom: "Carlo",
+  bride: "Gayle",
+  groomFull: "Carlo Lamela",
+  brideFull: "Gayle Vallejo",
   monogram: ["C", "G"] as [string, string],
-  monogramImage: "/monogram/monogram-web.png", // transparent PNG, dark shapes (made from monogram.png)
-  hashtag: "#CATHchuredbyGENER",
+  monogramImage: "/monogram/monogram-web.png", // transparent PNG, dark shapes (made from Monogram.png)
+  // the couple's names as lettering (loader, envelope card, hero); "" = typed names instead (made from coupleName.png)
+  nameImage: "/monogram/couple-name.webp",
+  hashtag: "", // TODO: the couple's wedding hashtag, if they have one ("" hides it)
 
   // ISO date with Philippine timezone offset (+08:00) — ceremony start
-  dateISO: "2027-01-17T12:30:00+08:00",
-  dateLabel: "January 17, 2027",
+  // TODO: confirm the ceremony time with the couple (date is final; the time below is a placeholder)
+  dateISO: "2027-04-20T15:00:00+08:00",
+  dateLabel: "April 20, 2027",
 
   meta: {
-    title: "Cath & Gener · January 17, 2027",
-    description: "You are cordially invited to celebrate the wedding of Cath & Gener on January 17, 2027 at St. Therese of the Child Jesus Parish, Lipa City.",
-    // link preview shown in Messenger, Viber, WhatsApp, iMessage… (1200×630) — made from public/monogram/LinkPreview.png
+    title: "Gayle & Carlo · April 20, 2027 · Wedding Invitation",
+    description: "Together with their families, Gayle Vallejo & Carlo Lamela invite you to celebrate their wedding on April 20, 2027 at San Antonio Abad Church, with the reception at Sugarland Hotel, Bacolod City. Open your invitation and RSVP.",
+    // link preview shown in Messenger, Viber, WhatsApp, iMessage… (1200×630) — made from public/monogram/coupleName.png
     image: "/og/link-preview.jpg",
   },
 
@@ -31,28 +34,28 @@ export const defaultWedding = {
 
   ceremony: {
     label: "Ceremony",
-    name: "St. Therese of the Child Jesus Parish",
-    address: "Santo Tomas-Lipa Rd, Talisay, Lipa City, 4217 Batangas, Philippines",
-    time: "12:30 PM",
+    name: "San Antonio Abad Church",
+    address: "Lacson St, Bacolod, 6100 Negros Occidental, Philippines",
+    time: "3:00 PM", // TODO: confirm the ceremony time
     image: "ceremony",
-    images: ["/images/details/ceremony.jpg", "/images/details/ceremony2.jpg", "/images/details/ceremony3.png"] as string[],
-    mapUrl: "https://maps.app.goo.gl/YEJnsqiBcKgKbgqx8",
+    images: ["/images/details/ceremony-1.webp", "/images/details/ceremony-2.webp", "/images/details/ceremony-3.webp"] as string[],
+    mapUrl: "https://maps.app.goo.gl/EfoiU1GFnppB3Aor5",
   },
   reception: {
     label: "Reception",
-    name: "RML Garden Resort and Pavilion",
-    address: "Lipa City, Batangas, Philippines",
+    name: "Sugarland Hotel",
+    address: "Araneta Street, Araneta Ave, Bacolod, 6100 Negros Occidental, Philippines",
     time: "Immediately follows the ceremony",
     image: "reception",
-    images: ["/images/details/reception.png", "/images/details/reception2.png", "/images/details/reception3.jpg"] as string[],
-    mapUrl: "https://maps.app.goo.gl/Mps1cFuqhrH9KUAj8",
+    images: ["/images/details/reception-1.webp", "/images/details/reception-2.webp", "/images/details/reception-3.webp", "/images/details/reception-4.webp"] as string[],
+    mapUrl: "https://maps.app.goo.gl/XTAFiArKwbpYQQD49",
   },
 
   // Save the Date film (YouTube), shown right after the calendar. Paste any YouTube link in the dashboard.
   // thumbnail: picture shown before playing (empty = YouTube's own thumbnail)
   video: {
-    url: "https://youtu.be/nH8F-T9XVC4?si=H54xaErzBrUi-nN7",
-    thumbnail: "/images/landscape/couples%20(14).webp",
+    url: "", // the section hides itself until a YouTube link is added
+    thumbnail: "/images/landscape/couples%20(4).webp",
     eyebrow: "A little film for you",
     title: "Save the Date",
   },
@@ -63,26 +66,27 @@ export const defaultWedding = {
     title: "Our Love Story",
     intro: "Every love story is beautiful, but ours is our favorite. Here are a few of the chapters that led us to forever.",
     chapters: [
-      { when: "Once upon a time", title: "The Day We Met", image: "/images/portrait/couples%20(17).webp",
+      { when: "Once upon a time", title: "The Day We Met", image: "/images/portrait/couples%20(2).webp",
         text: "It began on an ordinary day that turned out to be anything but. A simple hello, a shared laugh, and a conversation that neither of us wanted to end." },
-      { when: "Not long after", title: "Our First Date", image: "/images/portrait/couples%20(19).webp",
+      { when: "Not long after", title: "Our First Date", image: "/images/portrait/couples%20(4).webp",
         text: "Nervous smiles, good food and hours that felt like minutes. By the end of the night we both knew this was the start of something special." },
-      { when: "Through the years", title: "Growing Together", image: "/images/portrait/couples%20(20).webp",
+      { when: "Through the years", title: "Growing Together", image: "/images/portrait/couples%20(5).webp",
         text: "Adventures and quiet days, challenges and celebrations — through every season we learned that home is wherever we are together." },
-      { when: "One unforgettable day", title: "The Question", image: "/images/portrait/couples%20(25).webp",
+      { when: "One unforgettable day", title: "The Question", image: "/images/portrait/couples%20(6).webp",
         text: "With a full heart and a little trembling, one question was asked — and the answer was the easiest “yes” ever spoken." },
-      { when: "January 17, 2027", title: "Forever Begins", image: "/images/portrait/couples%20(27).webp",
+      { when: "April 20, 2027", title: "Forever Begins", image: "/images/portrait/couples%20(7).webp",
         text: "Now we begin our greatest chapter yet, and we would love for you to be there as we say “I do.”" },
     ] as StoryChapter[],
   },
 
   // Order of the day (edit times in the dashboard)
   schedule: [
-    { time: "12:30 PM", label: "Wedding Ceremony", note: "Parish of St. Therese of the Child Jesus" },
-    { time: "2:00 PM", label: "Photo Session" },
-    { time: "3:00 PM", label: "Cocktail Hour", note: "RML Garden Resort and Pavilion" },
-    { time: "5:30 PM", label: "Dinner Reception" },
-    { time: "7:00 PM", label: "End of Program" },
+    // TODO: confirm times with the couple
+    { time: "3:00 PM", label: "Wedding Ceremony", note: "San Antonio Abad Church" },
+    { time: "4:30 PM", label: "Photo Session" },
+    { time: "5:30 PM", label: "Cocktail Hour", note: "Sugarland Hotel" },
+    { time: "6:30 PM", label: "Dinner Reception" },
+    { time: "9:00 PM", label: "End of Program" },
   ] as { time: string; label: string; note?: string }[],
 
   // Where to Stay: recommended hotels for out-of-town guests (the section hides itself when the list is empty)
@@ -90,33 +94,113 @@ export const defaultWedding = {
     eyebrow: "For Our Out-of-Town Guests",
     title: "Where to Stay",
     intro:
-      "Travelling from afar to celebrate with us? We are so grateful, and we want you to rest well. Here is a place in Lipa City we recommend for a comfortable stay, close to both the ceremony and the reception.",
+      "Travelling from afar to celebrate with us? We are so grateful, and we want you to rest well. Here are a few places in Bacolod City we recommend, all a short drive from the ceremony and the reception.",
     note: "Rooms may fill up around the wedding date, so we suggest booking early. If you need any help planning your stay, don’t hesitate to reach out to us.",
+    // Sugarland uses the couple's reception photos; the others have none (hotel pictures belong to the hotels).
     hotels: [
       {
-        name: "Jet Hotel Lipa City",
-        address: "Lipa City, Batangas",
-        mapUrl: "https://maps.app.goo.gl/C8gXdVwGZb3GjBCd7",
-        note: "A cozy, convenient home base in the city, so you can relax and recharge before and after the celebration.",
-        images: ["/images/details/Hotel.jpg", "/images/details/Hotel2.jpg"],
+        name: "Sugarland Hotel",
+        address: "Araneta Street, Araneta Ave, Bacolod City",
+        mapUrl: "https://maps.app.goo.gl/XTAFiArKwbpYQQD49",
+        note: "Our reception venue. Stay right where the celebration is: a classic Bacolod hotel with an outdoor pool, a short walk from Gaisano City Mall.",
+        images: ["/images/details/reception-1.webp", "/images/details/reception-2.webp"],
+        hidden: false,
+      },
+      {
+        name: "Seda Capitol Central",
+        address: "Lacson Street corner North Capitol Road, Bacolod City",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Seda+Capitol+Central+Bacolod",
+        note: "A modern hotel beside Ayala Malls Capitol Central, steps from the Provincial Capitol lagoon, with plenty of places to eat nearby.",
+        images: [],
+        hidden: false,
+      },
+      {
+        name: "L’Fisher Hotel",
+        address: "14th Lacson Street, Bacolod City",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=L%27Fisher+Hotel+Bacolod",
+        note: "A long-time Bacolod favourite on Lacson Street, close to the city’s restaurants and cafés.",
+        images: [],
         hidden: false,
       },
     ] as Hotel[],
   },
 
+  // "Explore Bacolod": sights near the ceremony and reception, for guests staying a day or two.
+  // Photos: Wikimedia Commons, CC BY-SA (credit is shown on each card, as the licence requires).
+  explore: {
+    eyebrow: "While You’re in Town",
+    title: "Explore Bacolod",
+    intro: "Staying a little longer? These are some of our favourite spots in and around the City of Smiles, most of them a short drive from the church and the hotel.",
+    spots: [
+      {
+        name: "San Sebastian Cathedral", kind: "Heritage church", distance: "About 5 minutes from Sugarland Hotel",
+        address: "Rizal Street, Bacolod City",
+        note: "Bacolod’s 19th-century coral-stone cathedral, facing the public plaza. Free to visit outside of Mass.",
+        images: ["/images/explore/cathedral.webp"],
+        credit: "Patrickroque01, CC BY-SA 4.0", creditUrl: "https://commons.wikimedia.org/wiki/File:San_Sebastian_Cathedral_Bacolod_(Rizal_Street,_Bacolod,_Negros_Occidental;_10-31-2022).jpg",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=San+Sebastian+Cathedral+Bacolod",
+      },
+      {
+        name: "Bacolod Public Plaza", kind: "City landmark", distance: "Across from the cathedral",
+        address: "Downtown Bacolod City",
+        note: "The heart of the city and of the MassKara Festival, with its white bandstand and shady benches.",
+        images: ["/images/explore/plaza.webp"],
+        credit: "Patrickroque01, CC BY-SA 4.0", creditUrl: "https://commons.wikimedia.org/wiki/File:Bacolod_Public_Plaza_with_cathedral_(Bacolod,_Negros_Occidental;_10-21-2023).jpg",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Bacolod+Public+Plaza",
+      },
+      {
+        name: "Provincial Capitol Park & Lagoon", kind: "Park", distance: "About 10–15 minutes from the venues",
+        address: "Lacson Street, Bacolod City",
+        note: "A neoclassical capitol mirrored in a long lagoon. Lovely for an evening walk, when the building is lit up.",
+        images: ["/images/explore/capitol.webp", "/images/explore/capitol2.webp"],
+        credit: "Austin Rex Lobaton; Mark Daniel Lecciones, CC BY-SA 4.0", creditUrl: "https://commons.wikimedia.org/wiki/File:Negros_Occidental_Provincial_Capitol_and_Lagoon.jpg",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Negros+Occidental+Provincial+Capitol+Lagoon",
+      },
+      {
+        name: "Capitol Central", kind: "Food & shopping", distance: "Beside the Capitol Lagoon",
+        address: "Gatuslao Street, Bacolod City",
+        note: "Ayala Malls and the surrounding strip: an easy stop for coffee, pasalubong and a good meal.",
+        images: ["/images/explore/capitolcentral.webp"],
+        credit: "Ralff Nestor Nacor, CC BY-SA 4.0", creditUrl: "https://commons.wikimedia.org/wiki/File:Ayala_Malls_Capitol_Central,_Bacolod_City,_Sep_2026.jpg",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Ayala+Malls+Capitol+Central+Bacolod",
+      },
+      {
+        name: "Manokan Country", kind: "Must-eat", distance: "In the city",
+        address: "Bacolod City",
+        note: "Row after row of grills serving Bacolod’s famous chicken inasal. Come hungry and order extra rice.",
+        images: [],
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Manokan+Country+Bacolod",
+      },
+      {
+        name: "The Ruins", kind: "Day trip", distance: "About 30 minutes north, in Talisay City",
+        address: "Talisay City, Negros Occidental",
+        note: "The “Taj Mahal of Negros”: the shell of a 1900s mansion built out of love. Best at sunset.",
+        images: ["/images/explore/ruins2.webp", "/images/explore/ruins.webp"],
+        credit: "Ninya Regalado (CC BY-SA 3.0); Ralff Nestor Nacor (CC BY-SA 4.0)", creditUrl: "https://commons.wikimedia.org/wiki/File:The_Ruins_in_Talisay,_Negros_Occidental.jpg",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=The+Ruins+Talisay+Negros+Occidental",
+      },
+      {
+        name: "Balay Negrense", kind: "Day trip", distance: "About 45 minutes north, in Silay City",
+        address: "Cinco de Noviembre Street, Silay City",
+        note: "A restored sugar baron’s ancestral house turned museum, in the heritage town of Silay.",
+        images: ["/images/explore/balay.webp"],
+        credit: "Ralff Nestor Nacor, CC BY-SA 4.0", creditUrl: "https://commons.wikimedia.org/wiki/File:Balay_Negrense,_Silay,_Negros_Occidental,_Sep_2026_(1).jpg",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Balay+Negrense+Silay",
+      },
+    ] as Spot[],
+  },
+
   motif: [
-    { name: "Olive Green", hex: "#6B6B1E" },
-    { name: "Sage Green", hex: "#9CAB62" },
-    { name: "Blush Pink", hex: "#F2B5A8" },
-    { name: "Dusty Rose", hex: "#D27A72" },
-    { name: "Light Brown", hex: "#C49A72" },
-    { name: "Burgundy", hex: "#7A1F2B" },
-    { name: "Gray", hex: "#8A8A88" },
+    { name: "Midnight Navy", hex: "#0E1452" },
+    { name: "Dusk Blue", hex: "#34406F" },
+    { name: "Rust", hex: "#9C4220" },
+    { name: "Burnt Orange", hex: "#D2662F" },
+    { name: "Ivory", hex: "#F4F1E4" },
   ],
 
   dressCode: {
     subtitle: "For our guests", // under the title; "" = none
-    guideImage: "/images/details/AttireGuide.png", // attire illustration under the banner; "" = none
+    guideImage: "/images/details/attire.webp", // attire illustration under the banner; "" = none (made from Attire.png)
     showGuide: true,
     kind: "Semi Formal/Formal", // heading above the color circles; "" = none
     showMotif: true, // the color circles
@@ -127,7 +211,7 @@ export const defaultWedding = {
         title: "Principal Sponsors",
         gentlemen: "Ninongs — Black suit and pants",
         ladies: "Ninangs — Neutral color gown",
-        colors: ["#181818", "#D8C7B5", "#B9A38E"],
+        colors: ["#0E1452", "#34406F", "#F4F1E4"],
         image: "",
         hidden: false,
       },
@@ -135,7 +219,7 @@ export const defaultWedding = {
         title: "Guests",
         gentlemen: "Semi formal / formal attire in our color shades",
         ladies: "Semi formal / formal attire in our color shades",
-        colors: ["#9DA261", "#E7B0AA", "#C37A80", "#5A1D2A"],
+        colors: ["#0E1452", "#34406F", "#9C4220", "#D2662F"],
         note: "Please do not wear white.",
         image: "",
         hidden: false,
@@ -169,7 +253,7 @@ export const defaultWedding = {
   // label = heading on the site, ask = the "Will you be …?" text. e.g. { label: "Candle Sponsors", ask: "our candle sponsor" }
   customRoles: [] as CustomRole[],
   // the line under "The Entourage" heading: the two families' surnames
-  entourageFamilies: "Padre – Doce",
+  entourageFamilies: "Vallejo – Lamela",
   // No names in the code: every invite (and so the whole Entourage) comes from the "Invites" tab
   // of the Google Sheet, loaded through the Apps Script web app (see lib/content.ts).
   invites: [] as Invite[],
@@ -178,7 +262,7 @@ export const defaultWedding = {
     "We invite you to join us as we receive the blessing of God on our marriage and share the joy of this beautiful beginning of our life together.",
 
   rsvp: {
-    deadline: "December 17, 2026", // TODO: confirm RSVP deadline with the couple
+    deadline: "March 20, 2027", // TODO: confirm RSVP deadline with the couple
     // "A note on guests"
     message:
       "We can’t wait to celebrate with you! Please note that we are unable to extend invitations beyond those listed due to limited seating. Thank you for understanding!",
@@ -204,8 +288,8 @@ export const defaultWedding = {
     title: "Gentle Reminders",
     intro: "A few thoughtful notes to help everyone enjoy our celebration.",
     photos: [
+      "/images/portrait/couples%20(1).webp", "/images/portrait/couples%20(3).webp",
       "/images/portrait/couples%20(5).webp", "/images/portrait/couples%20(7).webp",
-      "/images/portrait/couples%20(9).webp", "/images/portrait/couples%20(12).webp",
     ] as string[],
     items: [
       { title: "Arrival", text: "Please arrive at least 30 minutes early so you can find your seat and settle in before the ceremony begins. Thank you for being on time." },
@@ -300,8 +384,9 @@ export const defaultWedding = {
     todayText: "Today is the day",
     // handwritten captions on the 12 collage prints (only the polaroids — 1, 3, 5, 7, 8, 10, 12 — show one)
     captions: ["first chapter", "", "you & me", "", "forever", "", "us, always", "", "", "♡", "", "2027"] as string[],
-    bouquet: "/decoration/orchid-calla.webp", // transparent image over an envelope corner; "" = none (see BOUQUETS in lib/opening.ts)
+    bouquet: "/decoration/left-corner.webp", // transparent image over an envelope corner; "" = none (see BOUQUETS in lib/opening.ts)
     bouquetSide: "left" as "left" | "right",
+    seal: "/monogram/seal.webp", // wax seal picture (cracks in two on opening); "" = the drawn seal in the envelope colours
     dust: true, // floating golden specks
     colors: {} as Record<string, string>, // envelope / liner / seal colours, see lib/opening.ts ({} = original)
   },
@@ -319,17 +404,17 @@ export const defaultWedding = {
       entourage: { m: "/images/entourage-m.webp", d: "/images/entourage-d.webp" },
       rsvp: { m: "/images/rsvp-m.webp", d: "/images/rsvp-d.webp" },
       thanks: { m: "/images/thanks-m.webp", d: "/images/thanks-d.webp" },
-      card: { d: "/images/landscape/couples%20(24).webp" },
+      card: { d: "/images/landscape/couples%20(6).webp" },
       // photos fanned out of the envelope, either side of the card (opening screen)
-      envLeft: { m: "/images/portrait/couples%20(20).webp" },
-      envRight: { m: "/images/portrait/couples%20(22).webp" },
-      envCenter: { m: "/images/portrait/couples%20(21).webp" },
+      envLeft: { m: "/images/portrait/couples%20(2).webp" },
+      envRight: { m: "/images/portrait/couples%20(4).webp" },
+      envCenter: { m: "/images/portrait/couples%20(6).webp" },
     } as Record<PhotoSlotKey, PhotoSlot>,
     // Save the Date top photo on phones: crossfades through these portrait photos (empty = use the slot above)
     savedateSlides: [
-      "/images/portrait/couples%20(15).webp",
-      "/images/portrait/couples%20(14).webp",
-      "/images/portrait/couples%20(30).webp",
+      "/images/portrait/couples%20(1).webp",
+      "/images/portrait/couples%20(5).webp",
+      "/images/portrait/couples%20(7).webp",
     ] as string[],
     gallery: [
       "/images/g1-m.webp", "/images/g2-d.webp", "/images/g3-m.webp", "/images/g4-d.webp",
@@ -339,10 +424,10 @@ export const defaultWedding = {
     // hero background slideshow (crossfades in a loop); phone = portrait, computer = landscape.
     // Photos used in Save the Date are skipped automatically (components/Hero.tsx).
     heroSlides: [
-      { m: "/images/portrait/couples%20(11).webp", d: "/images/hero-d.webp" },
+      { m: "/images/hero-m.webp", d: "/images/hero-d.webp" },
       { m: "/images/g1-m.webp", d: "/images/g2-d.webp" },
       { m: "/images/g3-m.webp", d: "/images/g4-d.webp" },
-      { m: "/images/portrait/couples%20(16).webp", d: "/images/g6-d.webp" },
+      { m: "/images/portrait/couples%20(4).webp", d: "/images/g6-d.webp" },
       { m: "/images/g7-m.webp", d: "/images/g8-d.webp" },
     ] as { m?: string; d?: string }[],
     // opening-screen collage: exactly 12 prints (positions are fixed in CSS .c1 … .c12)
@@ -353,6 +438,8 @@ export const defaultWedding = {
 export type PhotoSlot = { m?: string; d?: string };
 /** A recommended place to stay (Where to Stay section). */
 export type Hotel = { name: string; address: string; mapUrl: string; note?: string; images: string[]; hidden?: boolean };
+/** A place worth visiting near the venues (Explore section). credit/creditUrl: photo attribution, shown on the card. */
+export type Spot = { name: string; kind?: string; distance?: string; address?: string; note?: string; images: string[]; mapUrl?: string; credit?: string; creditUrl?: string; hidden?: boolean };
 /** One dropdown in the Dress Code section (Principal Sponsors, Guests, …). */
 export type DressGroup = { title: string; gentlemen: string; ladies: string; colors: string[]; note?: string; image?: string; hidden?: boolean };
 export type StoryChapter = { when: string; title: string; text: string; image: string; side?: "auto" | "left" | "right" };

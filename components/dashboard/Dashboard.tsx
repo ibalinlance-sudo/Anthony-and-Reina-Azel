@@ -308,7 +308,7 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
               desc="Everyone here also has a personal invite, so adding or renaming someone here updates Personal Invites too. Only Approved people appear in the Entourage on the website.">
               <SheetNotice source={invitesSource} />
               <Card>
-                <Text label="Families (shown under “The Entourage”)" value={c.entourageFamilies ?? ""} placeholder="e.g. Padre – Doce"
+                <Text label="Families (shown under “The Entourage”)" value={c.entourageFamilies ?? ""} placeholder="e.g. Vallejo – Lamela"
                   onChange={(v) => up((d) => { d.entourageFamilies = v; })} hint="The two families’ surnames. Leave empty to hide the line." />
               </Card>
               <EntourageEditor w={c} onChange={setInvites} />

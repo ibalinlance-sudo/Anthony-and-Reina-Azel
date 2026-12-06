@@ -14,7 +14,7 @@ type Progress = { at: number; total: number };
 type Result = { sent: number; failed: number; error?: string };
 const MAX_FILES = 10; // per selection
 
-/** Draw the QR into a PNG (white margin, burgundy modules) so guests can save it to their phone. */
+/** Draw the QR into a PNG (white margin, navy modules) so guests can save it to their phone. */
 function qrPng(value: string, scale = 16) {
   const qr = qrcode(0, "M");
   qr.addData(value);
@@ -24,7 +24,7 @@ function qrPng(value: string, scale = 16) {
   c.width = c.height = size;
   const ctx = c.getContext("2d")!;
   ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, size, size);
-  ctx.fillStyle = "#511d29";
+  ctx.fillStyle = "#0e1452";
   for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) ctx.fillRect((k + pad) * scale, (r + pad) * scale, scale, scale);
   return c.toDataURL("image/png");
 }
@@ -53,6 +53,7 @@ export default function SnapShare() {
   const [guest, setGuest] = useState("");
   const [progress, setProgress] = useState<Progress | null>(null);
   const [result, setResult] = useState<Result | null>(null);
+  const [fromQr, setFromQr] = useState(false); // this visit came from scanning the upload QR
   const busy = progress !== null;
   const input = useRef<HTMLInputElement>(null);
   const seq = useRef(0);
@@ -62,7 +63,10 @@ export default function SnapShare() {
     setUrl(`${(process.env.NEXT_PUBLIC_SITE_URL || window.location.origin).replace(/\/$/, "")}/`);
     setCanShare(typeof navigator.share === "function");
     setTouch(navigator.maxTouchPoints > 0);
+    setFromQr(new URLSearchParams(window.location.search).has("upload"));
   }, []);
+  // the upload QR opens the site straight on this card (components/Opening.tsx skips the envelope for ?upload=1)
+  const uploadUrl = url && `${url}?upload=1`;
 
   const couple = `${wedding.bride} & ${wedding.groom}`;
   const text = `You're invited to the wedding of ${couple}! ${wedding.hashtag ?? ""}`.trim();
@@ -86,10 +90,10 @@ export default function SnapShare() {
     setTimeout(() => setCopied(false), 2000);
   };
   const nativeShare = () => navigator.share({ title: `${couple} — Wedding`, text, url }).catch(() => {});
-  const saveQr = () => {
+  const saveQr = (value = url, kind = "invitation") => {
     const a = document.createElement("a");
-    a.href = qrPng(url);
-    a.download = `${wedding.bride}-${wedding.groom}-invitation-QR.png`.replace(/\s+/g, "-");
+    a.href = qrPng(value);
+    a.download = `${wedding.bride}-${wedding.groom}-${kind}-QR.png`.replace(/\s+/g, "-");
     a.click();
   };
 
@@ -171,7 +175,7 @@ export default function SnapShare() {
           {showScan && <div className="snap-col">
             <ColHead n={num("scan")} title="Scan" sub="Open the invitation on any phone" />
             <div className="snap-qr">{url ? <QR value={url} label={`QR code for ${url}`} /> : <span className="snap-qr-wait" />}</div>
-            <button type="button" className="snap-link" onClick={saveQr} disabled={!url}>{Icons.download} Save QR</button>
+            <button type="button" className="snap-link" onClick={() => saveQr()} disabled={!url}>{Icons.download} Save QR</button>
           </div>}
 
           {/* share */}
@@ -199,8 +203,8 @@ export default function SnapShare() {
 
           {/* upload */}
           {showUpload && (
-            <div className="snap-col">
-              <ColHead n={num("upload")} title="Upload" sub="Send us the photos you take" />
+            <div className={`snap-col ${fromQr ? "snap-col-hi" : ""}`}>
+              <ColHead n={num("upload")} title="Upload" sub={fromQr ? "Welcome! Pick the photos you took" : "Send us the photos you take"} />
               <input className="snap-name" value={guest} onChange={(e) => setGuest(e.target.value)} maxLength={60} placeholder="Your name (optional)" autoComplete="name" aria-label="Your name (optional)" />
               <button type="button" className="snap-drop" disabled={busy} onClick={() => input.current?.click()}
                 onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (!busy) onFiles(Array.from(e.dataTransfer.files)); }}>
@@ -218,6 +222,12 @@ export default function SnapShare() {
                   <p className="snap-progress">Sending {progress.at} of {progress.total}…</p>
                 </div>
               )}
+              {/* a QR that opens this upload card on another phone (or printed at the venue); always shown */}
+              <div className="snap-upqr">
+                <div className="snap-qr">{uploadUrl ? <QR value={uploadUrl} label="QR code to upload photos" /> : <span className="snap-qr-wait" />}</div>
+                <p className="snap-upqr-note">Scan to send photos straight from your phone</p>
+                <button type="button" className="snap-link" onClick={() => saveQr(uploadUrl, "photo-upload")} disabled={!uploadUrl}>{Icons.download} Save QR</button>
+              </div>
               {snap?.albumUrl && <a className="snap-album" href={snap.albumUrl} target="_blank" rel="noopener noreferrer">Open the shared album →</a>}
             </div>
           )}

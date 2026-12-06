@@ -25,10 +25,11 @@ export default function Opening() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     setGuest(findInvite(wedding, q.get("to"))?.nickname);
-    // the dashboard's "View" buttons (?view=1#section): skip the envelope and go straight to that section
-    if (q.has("view")) {
+    // the dashboard's "View" buttons (?view=1#section) and the Snap & Share upload QR (?upload=1):
+    // skip the envelope and go straight to that section
+    if (q.has("view") || q.has("upload")) {
       setStage("open");
-      const id = decodeURIComponent(window.location.hash.slice(1));
+      const id = q.has("upload") ? "snap-share" : decodeURIComponent(window.location.hash.slice(1));
       if (id) setTimeout(() => document.getElementById(id)?.scrollIntoView(), 80); // after the page unlocks
     }
   }, []);

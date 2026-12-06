@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useWedding, useHiddenSections } from "./WeddingProvider";
+import CoupleName from "./CoupleName";
 import { weddingDate, weekdayOf } from "@/lib/date";
 import { defaultWedding, type PhotoSlot } from "@/lib/wedding";
 
@@ -99,7 +100,7 @@ export default function Hero() {
 
       <div className="hero-inner">
         <p className="hero-eyebrow">We&rsquo;re getting married!</p>
-        <h1>{wedding.bride} <span className="amp">&amp;</span> {wedding.groom}</h1>
+        <h1><CoupleName tone="light" /></h1>
 
         <p className="hero-date">{weekdayOf(wedding)}, {wedding.dateLabel}</p>
         <p className="hero-meta">

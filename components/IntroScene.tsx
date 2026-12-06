@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useWedding } from "./WeddingProvider";
 import { weekdayOf } from "@/lib/date";
 import Monogram from "./Monogram";
+import CoupleName from "./CoupleName";
 import { defaultWedding } from "@/lib/wedding";
 import { BOUQUETS, bouquetSrc, openingPalette, type OpeningPalette } from "@/lib/opening";
 
@@ -172,7 +173,7 @@ export default function IntroScene({ stage, onOpen, onView }: { stage: Stage; gu
       <div className="intro-content">
         <header className="intro-head">
           {o.eyebrow && <p className="intro-eyebrow">{o.eyebrow}</p>}
-          <h1 className="intro-names">{wedding.bride} <span className="amp">&amp;</span> {wedding.groom}</h1>
+          <h1 className="intro-names"><CoupleName tone="light" /></h1>
           <p className="intro-date">{weekday} <i /> {wedding.dateLabel}</p>
         </header>
 
@@ -191,7 +192,7 @@ export default function IntroScene({ stage, onOpen, onView }: { stage: Stage; gu
               <span className="card-body">
                 {o.invited && <span className="card-invited">{o.invited}</span>}
                 {o.to && <span className="card-to">{o.to}</span>}
-                <span className="card-names">{wedding.bride} <i>&amp;</i> {wedding.groom}</span>
+                <span className="card-names">{wedding.nameImage ? <CoupleName /> : <>{wedding.bride} <i>&amp;</i> {wedding.groom}</>}</span>
                 <span className="card-when">
                   <span>{weekday.slice(0, 3)}</span>
                   <b>{Number(wedding.dateISO.slice(8, 10))}</b>
@@ -249,8 +250,8 @@ export default function IntroScene({ stage, onOpen, onView }: { stage: Stage; gu
           )}
 
           <span className="env-seal">
-            <span className="seal-half seal-l"><SealBody id="l" p={pal} /></span>
-            <span className="seal-half seal-r"><SealBody id="r" p={pal} /></span>
+            <span className="seal-half seal-l"><SealBody id="l" p={pal} src={o.seal} /></span>
+            <span className="seal-half seal-r"><SealBody id="r" p={pal} src={o.seal} /></span>
           </span>
         </button>
 
@@ -299,7 +300,7 @@ function Flourish({ sprig }: { sprig?: boolean }) {
 /* ───────── envelope artwork (SVG) ───────── */
 // Matte envelope, striped liner with line-drawn peonies, wax seal. Colours come from the dashboard (lib/opening.ts).
 
-const SHADOW = "#252b0a";
+const SHADOW = "#0b0e2a";
 type P = { p: OpeningPalette };
 
 // matte paper: fine tooth + soft mottling, multiplied over the flat colour
@@ -488,7 +489,9 @@ function EnvelopeLiner({ id, p }: P & { id: string }) {
   );
 }
 
-function SealBody({ id, p }: P & { id: string }) {
+// the seal: the couple's own wax-seal picture (opening.seal) when set, else the drawn one in the envelope colours
+function SealBody({ id, p, src }: P & { id: string; src?: string }) {
+  if (src) return <img className="seal-img" src={src} alt="" fetchPriority="high" />;
   return (
     <>
       <WaxSeal id={id} p={p} />
