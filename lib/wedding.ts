@@ -24,8 +24,10 @@ export const defaultWedding = {
   meta: {
     title: "Gayle & Carlo · April 20, 2027 · Wedding Invitation",
     description: "Together with their families, Gayle Vallejo & Carlo Lamela invite you to celebrate their wedding on April 20, 2027 at San Antonio Abad Church, with the reception at Sugarland Hotel, Bacolod City. Open your invitation and RSVP.",
-    // link preview shown in Messenger, Viber, WhatsApp, iMessage… (1200×630) — made from public/monogram/coupleName.png
-    image: "/og/link-preview.jpg",
+    // link preview shown in Messenger, Viber, WhatsApp, iMessage… (about 1.91 : 1)
+    image: "/og/LinkPreview.png",
+    imageWidth: 1731, // the real size of the picture above, sent with the preview so apps can lay it out before loading it
+    imageHeight: 908,
   },
 
   // Background music. TikTok links can't be played directly — save the song as an mp3

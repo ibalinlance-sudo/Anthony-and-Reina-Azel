@@ -8,12 +8,13 @@ export const siteUrl =
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "") ||
   (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
 const abs = (u: string) => new URL(u, siteUrl).toString();
-const LEGACY_IMAGE = "/og/save-the-date.jpg";
+// earlier template defaults that dashboard saves may still hold: they mean "the default preview" now
+const LEGACY_IMAGES = new Set(["/og/save-the-date.jpg", "/og/link-preview.jpg"]);
 
 /** The link preview (Messenger, Viber, WhatsApp, Telegram, iMessage…) for the site, or for one guest's personal link. */
 export function shareMeta(w: Wedding, to?: string | null): Metadata {
   // the old template default counts as "not chosen", so an earlier dashboard save still gets the new preview
-  const chosen = w.meta.image && w.meta.image !== LEGACY_IMAGE ? w.meta.image : "";
+  const chosen = w.meta.image && !LEGACY_IMAGES.has(w.meta.image) ? w.meta.image : "";
   const img = chosen || defaultWedding.meta.image || w.photos.slots.hero.d || w.photos.slots.hero.m;
   const couple = `${w.bride} & ${w.groom}`;
   const invite = findInvite(w, to ?? null);
@@ -26,7 +27,10 @@ export function shareMeta(w: Wedding, to?: string | null): Metadata {
     : w.meta.description;
   const alt = `${couple} — ${w.dateLabel}`;
   const type = img?.endsWith(".png") ? "image/png" : img?.endsWith(".webp") ? "image/webp" : "image/jpeg";
-  const images = img ? [{ url: abs(img), secureUrl: abs(img), width: 1200, height: 630, alt, type }] : [];
+  // the built-in picture's real size; any other picture is declared at the usual 1200×630
+  const own = img === defaultWedding.meta.image;
+  const [width, height] = own ? [defaultWedding.meta.imageWidth, defaultWedding.meta.imageHeight] : [1200, 630];
+  const images = img ? [{ url: abs(img), secureUrl: abs(img), width, height, alt, type }] : [];
 
   return {
     title, description,
@@ -43,7 +47,7 @@ export function shareMeta(w: Wedding, to?: string | null): Metadata {
 export function eventJsonLd(w: Wedding) {
   const couple = `${w.bride} & ${w.groom}`;
   const place = (v: { name: string; address: string }) => ({ "@type": "Place", name: v.name, address: v.address });
-  const img = w.meta.image || w.photos.slots.hero.d || w.photos.slots.hero.m;
+  const img = (w.meta.image && !LEGACY_IMAGES.has(w.meta.image) ? w.meta.image : defaultWedding.meta.image) || w.photos.slots.hero.d || w.photos.slots.hero.m;
   return {
     "@context": "https://schema.org",
     "@type": "Event",
