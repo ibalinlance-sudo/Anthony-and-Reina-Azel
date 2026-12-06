@@ -5,53 +5,52 @@ import type { CustomFont, FontRole, Sizes } from "./theme";
 // ─────────────────────────────────────────────────────────────
 
 export const defaultWedding = {
-  // The site shows the groom first, as the couple's lettering reads: "Ben and Tere"
-  groom: "Ben",
-  bride: "Tere",
-  groomFull: "Ben Ezer Bonza",
-  brideFull: "Tere Mil Jordan",
-  monogram: ["B", "T"] as [string, string],
+  // The site shows the groom first, as the couple's lettering reads: "Anthony and Reina Azel"
+  groom: "Anthony",
+  bride: "Reina",
+  groomFull: "Anthony M. Ganal",
+  brideFull: "Reina Azel T. Alibuyog",
+  monogram: ["A", "R"] as [string, string],
   monogramImage: "/monogram/monogram-web.png", // transparent PNG, dark shapes (made from monogram.png)
-  // the couple's names as lettering (loader, envelope card, hero); "" = typed names instead (made from coupleName.png, recoloured burgundy)
+  // the couple's names as lettering (loader, envelope card, hero); "" = typed names instead (made from CoupleName.png, recoloured eucalyptus)
   nameImage: "/monogram/couple-name.webp",
   hashtag: "", // TODO: the couple's wedding hashtag, if they have one ("" hides it)
 
-  // ISO date with Philippine timezone offset (+08:00) — guests are invited for 3:00 PM (ceremony at 4:00 PM)
-  dateISO: "2027-02-11T15:00:00+08:00",
-  dateLabel: "February 11, 2027",
-  endISO: "2027-02-11T21:00:00+08:00", // after the send-off (for search engines' event listing)
+  // ISO date with Philippine timezone offset (+08:00) — guests arrive at 2:00 PM (ceremony at 2:30 PM, reception at 5:00 PM)
+  dateISO: "2027-01-29T14:00:00+08:00",
+  dateLabel: "January 29, 2027",
+  endISO: "2027-01-29T22:00:00+08:00", // end of the reception (for search engines' event listing)
 
   meta: {
-    title: "Ben & Tere · February 11, 2027 · Wedding Invitation",
-    description: "Together with their families, Ben Ezer Bonza & Tere Mil Jordan joyfully invite you to celebrate their wedding on Thursday, February 11, 2027 at 3:00 PM, at May’s Garden, Bacolod City. Open your invitation and kindly RSVP.",
+    title: "Anthony & Reina · January 29, 2027 · Wedding Invitation",
+    description: "Together with their families, Anthony M. Ganal & Reina Azel T. Alibuyog joyfully invite you to celebrate their wedding on Friday, January 29, 2027 — ceremony at 2:30 PM at Our Lady of Lourdes Parish Church, Laoag City, and reception at 5:00 PM at Paoay Lake JLP Resort, Paoay, Ilocos Norte. Open your invitation and kindly RSVP.",
     // link preview shown in Messenger, Viber, WhatsApp, iMessage… (1200 × 630 JPEG made from og/LinkPreview.png)
-    image: "/og/ben-tere-preview.jpg",
+    image: "/og/anthony-reina-preview.jpg",
     imageWidth: 1200, // the real size of the picture above, sent with the preview so apps can lay it out before loading it
     imageHeight: 630,
   },
 
   // Background music (loops after the envelope opens)
-  music: "/audio/Truly%20Madly%20Deeply.mp3", // "Truly Madly Deeply"
+  music: "/audio/Tahanan%20-%20Wedding%20Version%20(c)%20El%20Manu%20%26%20Jessy%20Kang%20%5BOfficial%20Audio%5D.mp3", // "Tahanan" (Wedding Version)
 
-  // Ceremony and reception are both at May's Garden: the same venue is shown once, as "Ceremony & Reception"
-  // (components/Venues.tsx combines them whenever the two names match).
+  // Ceremony at the church, reception at the resort (components/Venues.tsx shows them as two venues).
   ceremony: {
     label: "Ceremony",
-    name: "May’s Garden",
-    address: "Araneta Ave, Bacolod, 6100 Negros Occidental, Philippines",
-    time: "3:00 PM",
+    name: "Our Lady of Lourdes Parish Church",
+    address: "Laoag City, Ilocos Norte, Philippines",
+    time: "2:30 PM",
     image: "ceremony",
-    images: ["/images/details/venue-1.webp", "/images/details/venue-2.webp", "/images/details/venue-3.webp", "/images/details/venue-4.webp"] as string[],
-    mapUrl: "https://maps.app.goo.gl/4yHng5ovhaqZTYLMA",
+    images: ["/images/details/ceremony-2.webp", "/images/details/ceremony-1.webp", "/images/details/ceremony-3.webp"] as string[],
+    mapUrl: "https://maps.app.goo.gl/sruZ1xKrG17Zuu6Z9",
   },
   reception: {
     label: "Reception",
-    name: "May’s Garden",
-    address: "Araneta Ave, Bacolod, 6100 Negros Occidental, Philippines",
-    time: "6:00 PM",
+    name: "Paoay Lake JLP Resort",
+    address: "Brgy. 15, Paoay, Ilocos Norte, Philippines",
+    time: "5:00 PM",
     image: "reception",
-    images: ["/images/details/venue-1.webp", "/images/details/venue-2.webp", "/images/details/venue-3.webp", "/images/details/venue-4.webp"] as string[],
-    mapUrl: "https://maps.app.goo.gl/4yHng5ovhaqZTYLMA",
+    images: ["/images/details/reception-1.webp", "/images/details/reception-2.webp", "/images/details/reception-3.webp", "/images/details/reception-4.webp"] as string[],
+    mapUrl: "https://maps.app.goo.gl/bTo8FFkPL3jp5Qgw7",
   },
 
   // Save the Date film (YouTube), shown right after the calendar. Paste any YouTube link in the dashboard.
@@ -75,147 +74,151 @@ export const defaultWedding = {
         text: "Nervous smiles, good food and hours that felt like minutes. By the end of the night we both knew this was the start of something special." },
       { when: "Through the years", title: "Growing Together", image: "/images/portrait/couples%20(5).webp",
         text: "Adventures and quiet days, challenges and celebrations — through every season we learned that home is wherever we are together." },
+      { when: "Hand in hand", title: "Meeting the Families", image: "/images/portrait/couples%20(8).webp",
+        text: "Two families, one big table and plenty of laughter. Our parents welcomed each of us like their own, and our story became a little bigger." },
+      { when: "Side by side", title: "Our Adventures", image: "/images/portrait/couples%20(9).webp",
+        text: "Road trips, sunsets by the sea and the simple joy of discovering new places together — every journey was better with each other." },
       { when: "One unforgettable day", title: "The Question", image: "/images/portrait/couples%20(6).webp",
         text: "With a full heart and a little trembling, one question was asked — and the answer was the easiest “yes” ever spoken." },
-      { when: "February 11, 2027", title: "Forever Begins", image: "/images/portrait/couples%20(7).webp",
+      { when: "January 29, 2027", title: "Forever Begins", image: "/images/portrait/couples%20(7).webp",
         text: "Now we begin our greatest chapter yet, and we would love for you to be there as we say “I do.”" },
     ] as StoryChapter[],
   },
 
   // Order of the day (edit times in the dashboard)
   schedule: [
-    { time: "3:00 PM", label: "Guest Arrival", note: "May’s Garden" },
-    { time: "4:00 PM", label: "Ceremony" },
-    { time: "5:00 PM", label: "Photo Session" },
-    { time: "5:30 PM", label: "Cocktail Hour" },
-    { time: "6:00 PM", label: "Start of Program" },
-    { time: "6:15 PM", label: "Newlyweds’ Entrance" },
-    { time: "6:30 PM", label: "Wedding Feast" },
-    { time: "6:45 PM", label: "Cake Cutting" },
-    { time: "7:00 PM", label: "First Dance" },
-    { time: "7:30 PM", label: "Speeches" },
-    { time: "8:30 PM", label: "After Party & Send Off" },
-  ] as { time: string; label: string; note?: string; icon?: string }[], // icon: picked from the label (lib/timeline.ts), or name one
+    { time: "2:00 PM", label: "Guest Arrival", place: "Our Lady of Lourdes Parish Church, Laoag City", note: "Kindly be seated before the entourage begins" },
+    { time: "2:15 PM", label: "Entourage Call Time", place: "Our Lady of Lourdes Parish Church, Laoag City", note: "Entourage lines up at the church entrance" },
+    { time: "2:30 PM", label: "Wedding Ceremony", place: "Our Lady of Lourdes Parish Church, Laoag City", note: "Holy Mass and the exchange of vows" },
+    { time: "3:30 PM", label: "Family & Entourage Photos", place: "Our Lady of Lourdes Parish Church, Laoag City", icon: "photos" },
+    { time: "4:30 PM", label: "Cocktails & Guest Registration", place: "Paoay Lake JLP Resort, Paoay", note: "Drinks and light bites while we make our way over" },
+    { time: "5:00 PM", label: "Grand Entrance", place: "Paoay Lake JLP Resort, Paoay", note: "Welcoming the newlyweds and the entourage", icon: "entrance" },
+    { time: "5:30 PM", label: "Dinner Is Served", place: "Paoay Lake JLP Resort, Paoay", icon: "feast" },
+    { time: "6:30 PM", label: "Cake Cutting & Toasts", place: "Paoay Lake JLP Resort, Paoay", note: "Messages from family and friends", icon: "cake" },
+    { time: "7:15 PM", label: "First Dance & Party", place: "Paoay Lake JLP Resort, Paoay", icon: "dance" },
+    { time: "9:00 PM", label: "Send-off", place: "Paoay Lake JLP Resort, Paoay", note: "Thank you for celebrating with us!", icon: "sendoff" },
+  ] as { time: string; label: string; place?: string; note?: string; icon?: string }[], // place = location; icon: picked from the label (lib/timeline.ts), or name one
 
   // Where to Stay: recommended hotels for out-of-town guests (the section hides itself when the list is empty)
   accommodation: {
     eyebrow: "For Our Out-of-Town Guests",
     title: "Where to Stay",
     intro:
-      "Travelling from afar to celebrate with us? We are so grateful, and we want you to rest well. Here are a few places in Bacolod City we recommend, all a short drive from May’s Garden.",
+      "Travelling from afar to celebrate with us? We are so grateful, and we want you to rest well. These are the places we would happily send our own family to — all within an easy drive of the church in Laoag and the reception in Paoay.",
     note: "Rooms may fill up around the wedding date, so we suggest booking early. If you need any help planning your stay, don’t hesitate to reach out to us.",
-    // Photos: Wikimedia Commons, CC BY-SA (credit is shown on each card, as the licence requires).
     hotels: [
       {
-        name: "Seda Capitol Central",
-        address: "Lacson Street corner North Capitol Road, Bacolod City",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Seda+Capitol+Central+Bacolod",
-        note: "A modern hotel beside Ayala Malls Capitol Central, steps from the Provincial Capitol lagoon, with plenty of places to eat nearby.",
-        images: ["/images/stay/seda-lacson.webp"],
-        credit: "Patrickroque01, CC BY-SA 4.0", creditUrl: "https://commons.wikimedia.org/wiki/File:Bacolod_downtown,_Lacson_Street,_capitol_area_(Bacolod,_Negros_Occidental;_11-01-2022).jpg",
+        name: "Plaza del Norte Hotel & Convention Center",
+        address: "Laoag–Paoay Road, Brgy. 41 Balacad, Laoag City",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Plaza+del+Norte+Hotel+and+Convention+Center+Laoag",
+        note: "Our top pick for the wedding weekend. It sits right on the road between Laoag and Paoay, so both the church and the reception are an easy drive away, and its gardens and pool make it a lovely place to unwind after the party.",
+        images: ["/images/stay/paoay-church.webp"],
+        credit: "Paoay Church, a short drive away · Luzviminda7641, CC0", creditUrl: "https://commons.wikimedia.org/wiki/File:Paoay_Church_and_Bell_Tower.jpg",
         hidden: false,
       },
       {
-        name: "L’Fisher Hotel",
-        address: "14th Lacson Street, Bacolod City",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=L%27Fisher+Hotel+Bacolod",
-        note: "A long-time Bacolod favourite on Lacson Street, close to the city’s restaurants and cafés.",
-        images: ["/images/stay/lfisher-1.webp", "/images/stay/lfisher-2.webp"],
-        credit: "Choi2451, CC BY-SA 3.0", creditUrl: "https://commons.wikimedia.org/wiki/File:Swimming_pool_in_the_L%27_Fisher_Hotel_at_daytime.jpg",
+        name: "Fort Ilocandia Resort Hotel",
+        address: "Brgy. 37 Calayab, Laoag City",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Fort+Ilocandia+Resort+Hotel+Laoag",
+        note: "The grand dame of Ilocos Norte: a sprawling beachfront resort beside the La Paz sand dunes. Perfect if you want to turn the trip into a little holiday, with sunsets over the sea and the dunes just next door.",
+        images: ["/images/stay/fort-ilocandia.webp"],
+        credit: "FroyAgta, CC BY-SA 4.0", creditUrl: "https://commons.wikimedia.org/wiki/File:Fort_Ilocandia.jpg",
+        hidden: false,
+      },
+      {
+        name: "Java Hotel",
+        address: "Gen. Segundo Avenue, Brgy. 55-B Salet, Laoag City",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Java+Hotel+Laoag",
+        note: "A cosy, Balinese-inspired hotel in the city with a pool and a well-loved restaurant. Close to the church and to Laoag’s cafés and shops — a comfortable base for families.",
+        images: ["/images/stay/laoag-welcome.webp"],
+        credit: "Laoag City · Ralff Nestor Nacor, CC BY-SA 4.0", creditUrl: "https://commons.wikimedia.org/wiki/File:Welcome_to_Laoag_City,_Ilocos_Norte,_Apr_2025.jpg",
+        hidden: false,
+      },
+      {
+        name: "Bellagio Hills Hotel & Restaurant",
+        address: "Paoay, Ilocos Norte",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Bellagio+Hills+Hotel+and+Restaurant+Paoay",
+        note: "For guests who would rather stay in Paoay itself: a quiet hillside hotel near Paoay Lake, only minutes from the reception — no long drive home after the last dance.",
+        images: ["/images/explore/malacanang-2.webp"],
+        credit: "Paoay Lake shore · John Lenard Cadungog, CC BY-SA 4.0", creditUrl: "https://commons.wikimedia.org/wiki/File:The_rear_view_of_Malaca%C3%B1ang_of_the_north.jpg",
         hidden: false,
       },
     ] as Hotel[],
   },
 
-  // "Explore Bacolod": sights near the ceremony and reception, for guests staying a day or two.
-  // Photos: Wikimedia Commons, CC BY-SA (credit is shown on each card, as the licence requires).
+  // "Explore Ilocos Norte": sights near the ceremony and reception, for guests staying a day or two.
   explore: {
     eyebrow: "While You’re in Town",
-    title: "Explore Bacolod",
-    intro: "Staying a little longer? These are some of our favourite spots in and around the City of Smiles, most of them a short drive from May’s Garden.",
+    title: "Explore Ilocos Norte",
+    intro: "Staying a little longer? Ilocos Norte is so close to our hearts, and we would love for you to fall for it too. Here are the places we always bring our friends.",
     spots: [
       {
-        name: "San Sebastian Cathedral", kind: "Heritage church", distance: "In downtown Bacolod",
-        address: "Rizal Street, Bacolod City",
-        note: "Bacolod’s 19th-century coral-stone cathedral, facing the public plaza. Free to visit outside of Mass.",
-        images: ["/images/explore/cathedral.webp"],
-        credit: "Patrickroque01, CC BY-SA 4.0", creditUrl: "https://commons.wikimedia.org/wiki/File:San_Sebastian_Cathedral_Bacolod_(Rizal_Street,_Bacolod,_Negros_Occidental;_10-31-2022).jpg",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=San+Sebastian+Cathedral+Bacolod",
+        name: "Paoay Church", kind: "UNESCO World Heritage Site", distance: "About 5 minutes from the reception",
+        address: "Saint Augustine Church, Paoay, Ilocos Norte",
+        note: "If you see only one thing in Ilocos, make it this. The 300-year-old coral-stone church with its massive “earthquake baroque” buttresses takes our breath away every single time. Go late in the afternoon, when the stone glows gold.",
+        images: ["/images/explore/paoay-church-1.webp", "/images/explore/paoay-church-2.webp"],
+        credit: "Philip Nalangan, CC BY 4.0 · Bernard Spragg, public domain", creditUrl: "https://commons.wikimedia.org/wiki/File:Paoay_Church_Ilocos_Norte_Philippines.jpg",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Paoay+Church+Saint+Augustine+Paoay+Ilocos+Norte",
       },
       {
-        name: "Bacolod Public Plaza", kind: "City landmark", distance: "Across from the cathedral",
-        address: "Downtown Bacolod City",
-        note: "The heart of the city and of the MassKara Festival, with its white bandstand and shady benches.",
-        images: ["/images/explore/plaza.webp"],
-        credit: "Patrickroque01, CC BY-SA 4.0", creditUrl: "https://commons.wikimedia.org/wiki/File:Bacolod_Public_Plaza_with_cathedral_(Bacolod,_Negros_Occidental;_10-21-2023).jpg",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Bacolod+Public+Plaza",
+        name: "Malacañang of the North", kind: "Museum by the lake", distance: "Minutes from the reception, on Paoay Lake",
+        address: "Brgy. Suba, Paoay, Ilocos Norte",
+        note: "A stately mansion on the shore of Paoay Lake — the very lake our reception overlooks. Wander through its wide capiz-windowed halls, then step out to the garden for the most peaceful view of the water.",
+        images: ["/images/explore/malacanang-1.webp"],
+        credit: "Herbertkikoy, CC BY-SA 4.0", creditUrl: "https://commons.wikimedia.org/wiki/File:Malaca%C3%B1ang_of_the_North_-_Paoay.jpg",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Malaca%C3%B1ang+of+the+North+Paoay",
       },
       {
-        name: "Provincial Capitol Park & Lagoon", kind: "Park", distance: "About 10–15 minutes from the venues",
-        address: "Lacson Street, Bacolod City",
-        note: "A neoclassical capitol mirrored in a long lagoon. Lovely for an evening walk, when the building is lit up.",
-        images: ["/images/explore/capitol.webp", "/images/explore/capitol2.webp"],
-        credit: "Austin Rex Lobaton; Mark Daniel Lecciones, CC BY-SA 4.0", creditUrl: "https://commons.wikimedia.org/wiki/File:Negros_Occidental_Provincial_Capitol_and_Lagoon.jpg",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Negros+Occidental+Provincial+Capitol+Lagoon",
+        name: "La Paz Sand Dunes", kind: "Adventure", distance: "About 15 minutes from Laoag City",
+        address: "Brgy. La Paz, Laoag City",
+        note: "Hop on a 4×4 and race over rolling dunes that end at the sea, or try sandboarding if you’re feeling brave. Our tip: book a late-afternoon ride and stay for the sunset — it is pure magic.",
+        images: ["/images/explore/sand-dunes-1.webp", "/images/explore/sand-dunes-2.webp"],
+        credit: "Emman Asuncion Foronda, CC BY-SA 4.0 · Luzviminda7641, CC0", creditUrl: "https://commons.wikimedia.org/wiki/File:La_Paz_Sand_Dunes_Scenery.jpg",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=La+Paz+Sand+Dunes+Laoag",
       },
       {
-        name: "Capitol Central", kind: "Food & shopping", distance: "Beside the Capitol Lagoon",
-        address: "Gatuslao Street, Bacolod City",
-        note: "Ayala Malls and the surrounding strip: an easy stop for coffee, pasalubong and a good meal.",
-        images: ["/images/explore/capitolcentral.webp"],
-        credit: "Ralff Nestor Nacor, CC BY-SA 4.0", creditUrl: "https://commons.wikimedia.org/wiki/File:Ayala_Malls_Capitol_Central,_Bacolod_City,_Sep_2026.jpg",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Ayala+Malls+Capitol+Central+Bacolod",
+        name: "Sinking Bell Tower", kind: "City landmark", distance: "In downtown Laoag",
+        address: "Beside St. William’s Cathedral, Laoag City",
+        note: "Laoag’s charming leaning landmark, slowly settling into the soft ground for centuries. It’s right in the heart of the city, so pair it with a stroll around the cathedral and a stop for empanada and Ilocano coffee nearby.",
+        images: ["/images/explore/bell-tower-2.webp"],
+        credit: "Ralff Nestor Nacor, CC BY-SA 4.0", creditUrl: "https://commons.wikimedia.org/wiki/File:Sinking_Bell_Tower,_Laoag,_Ilocos_Norte,_Apr_2025.jpg",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Sinking+Bell+Tower+Laoag",
       },
       {
-        name: "Manokan Country", kind: "Must-eat", distance: "In the city",
-        address: "Bacolod City",
-        note: "Row after row of grills serving Bacolod’s famous chicken inasal. Come hungry and order extra rice.",
-        images: ["/images/explore/inasal.webp"],
-        credit: "Ralff Nestor Nacor, CC BY-SA 4.0", creditUrl: "https://commons.wikimedia.org/wiki/File:Bacolod%27s_Chicken_Inasal_Meal,_Sep_2026.jpg",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Manokan+Country+Bacolod",
-      },
-      {
-        name: "The Ruins", kind: "Day trip", distance: "About 30 minutes north, in Talisay City",
-        address: "Talisay City, Negros Occidental",
-        note: "The “Taj Mahal of Negros”: the shell of a 1900s mansion built out of love. Best at sunset.",
-        images: ["/images/explore/ruins2.webp", "/images/explore/ruins.webp"],
-        credit: "Ninya Regalado (CC BY-SA 3.0); Ralff Nestor Nacor (CC BY-SA 4.0)", creditUrl: "https://commons.wikimedia.org/wiki/File:The_Ruins_in_Talisay,_Negros_Occidental.jpg",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=The+Ruins+Talisay+Negros+Occidental",
-      },
-      {
-        name: "Balay Negrense", kind: "Day trip", distance: "About 45 minutes north, in Silay City",
-        address: "Cinco de Noviembre Street, Silay City",
-        note: "A restored sugar baron’s ancestral house turned museum, in the heritage town of Silay.",
-        images: ["/images/explore/balay.webp"],
-        credit: "Ralff Nestor Nacor, CC BY-SA 4.0", creditUrl: "https://commons.wikimedia.org/wiki/File:Balay_Negrense,_Silay,_Negros_Occidental,_Sep_2026_(1).jpg",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Balay+Negrense+Silay",
+        name: "Kapurpurawan Rock Formation", kind: "Day trip", distance: "About 1 hour north, in Burgos",
+        address: "Brgy. Saoit, Burgos, Ilocos Norte",
+        note: "Worth the drive for a day of coastal wonder: snow-white limestone sculpted by wind and waves into shapes that look almost unreal. Continue a little further north to see the Bangui windmills along the shore.",
+        images: ["/images/explore/kapurpurawan-1.webp", "/images/explore/kapurpurawan-2.webp"],
+        credit: "Luzviminda7641, CC0 · Gelomaics photography, CC BY-SA 4.0", creditUrl: "https://commons.wikimedia.org/wiki/File:Kapurpurawan_Rock_Formation,_Burgos,_Ilocos_Norte.jpg",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Kapurpurawan+Rock+Formation+Burgos",
       },
     ] as Spot[],
   },
 
-  // "Martini Rogue" palette
+  // "Blush Pink & Sage" palette
   motif: [
-    { name: "Deep Burgundy", hex: "#5B0F1F" },
-    { name: "Deep Crimson", hex: "#8A1C2B" },
-    { name: "Deep Emerald", hex: "#0F4A32" },
-    { name: "Sage Green", hex: "#9CAF88" },
-    { name: "Ivory White", hex: "#F6F1E4" },
+    { name: "Blush Pink", hex: "#EBC4C1" },
+    { name: "Dusty Rose", hex: "#D9A7A3" },
+    { name: "Sage Green", hex: "#A8B5A1" },
+    { name: "Eucalyptus", hex: "#7E8F7F" },
+    { name: "Champagne", hex: "#EAD9C6" },
+    { name: "Ivory", hex: "#F7F3EE" },
   ],
 
   dressCode: {
-    subtitle: "Martini Rogue", // under the title (the motif's name); "" = none
-    guideImage: "/images/details/attire.webp", // attire illustration under the banner; "" = none (made from Attire.png)
+    subtitle: "Blush Pink & Sage", // under the title (the motif's name); "" = none
+    guideImage: "/images/details/attire.webp", // attire illustration under the banner; "" = none (made from guestAttire.png)
     showGuide: true,
     kind: "Formal Attire", // heading above the color circles; "" = none
     showMotif: true, // the color circles
-    intro: "Our palette: Deep Burgundy / Crimson, Deep Emerald, Sage Green and Ivory White.", // "" = none
+    intro: "Our palette: Blush Pink, Dusty Rose, Sage Green, Eucalyptus, Champagne and Ivory.", // "" = none
     showGroups: true, // the Attire Guide dropdown (the first one starts open)
     groups: [
       {
         title: "Attire Guide",
-        gentlemen: "Barong",
-        ladies: "Formal attire in Deep Crimson, Deep Emerald, Sage Green or Ivory White",
-        colors: ["#8A1C2B", "#0F4A32", "#9CAF88", "#F6F1E4"],
+        gentlemen: "Barong, or a suit in Champagne, Sage Green or Eucalyptus",
+        ladies: "Formal dress in Blush Pink, Dusty Rose, Sage Green, Champagne or Ivory",
+        colors: ["#EBC4C1", "#D9A7A3", "#A8B5A1", "#7E8F7F", "#EAD9C6", "#F7F3EE"],
         image: "",
         hidden: false,
       },
@@ -248,60 +251,86 @@ export const defaultWedding = {
   // label = heading on the site, ask = the "Will you be …?" text. e.g. { label: "Candle Sponsors", ask: "our candle sponsor" }
   customRoles: [] as CustomRole[],
   // the line under "The Entourage" heading: the two families' surnames
-  entourageFamilies: "Bonza – Jordan",
+  entourageFamilies: "Ganal – Alibuyog",
   // The approved Entourage. The "Invites" tab of the Google Sheet (lib/content.ts) wins as soon as it has anyone in it;
-  // while it is empty, this list is shown. Principal Sponsors are listed as couples (they pair up across the two columns).
+  // while it is empty, this list is shown. Principal Sponsors: one person per line, Ninong (gentlemen, left) and Ninang (ladies, right); a Ninong followed
+  // by a Ninang share a row as a couple, anyone else sits alone on their own side. Order = the printed entourage.
   invites: [
-    { name: "Benito Bonza Jr.", nickname: "", role: "Father of the Groom", status: "approved" },
-    { name: "Mark Anthony Jordan", nickname: "", role: "Father of the Bride", status: "approved" },
-    { name: "Gemma Jordan", nickname: "", role: "Mother of the Bride", status: "approved" },
-    { name: "Hector Regalado", nickname: "", role: "Ninong", status: "approved" },
-    { name: "Charito Regalado", nickname: "", role: "Ninang", status: "approved" },
-    { name: "Marlon Rivera", nickname: "", role: "Ninong", status: "approved" },
-    { name: "Katrina Rivera", nickname: "", role: "Ninang", status: "approved" },
-    { name: "Rey Tilos", nickname: "", role: "Ninong", status: "approved" },
-    { name: "Rizalie Tilos", nickname: "", role: "Ninang", status: "approved" },
-    { name: "Rujene Lapastora", nickname: "", role: "Ninong", status: "approved" },
-    { name: "Dolores Lapastora", nickname: "", role: "Ninang", status: "approved" },
-    { name: "Ike Treyes", nickname: "", role: "Ninong", status: "approved" },
-    { name: "Teresita Treyes", nickname: "", role: "Ninang", status: "approved" },
-    { name: "Hensley Cecile", nickname: "", role: "Ninong", status: "approved" },
-    { name: "Jhing Mombay", nickname: "", role: "Ninang", status: "approved" },
-    { name: "Don Janapon", nickname: "", role: "Ninong", status: "approved" },
-    { name: "Karen Janapon", nickname: "", role: "Ninang", status: "approved" },
-    { name: "Chester Elias", nickname: "", role: "Ninong", status: "approved" },
-    { name: "Irene Elias", nickname: "", role: "Ninang", status: "approved" },
-    { name: "Gene Senining", nickname: "", role: "Candle Sponsor", status: "approved" },
-    { name: "Cha Senining", nickname: "", role: "Candle Sponsor", status: "approved" },
-    { name: "Noel Claveraz", nickname: "", role: "Veil Sponsor", status: "approved" },
-    { name: "Nadine Claveraz", nickname: "", role: "Veil Sponsor", status: "approved" },
-    { name: "Melocent Tamisens", nickname: "", role: "Cord Sponsor", status: "approved" },
-    { name: "Zendy Evans Tamisens", nickname: "", role: "Cord Sponsor", status: "approved" },
-    { name: "Mel Pillora", nickname: "", role: "Best Man", status: "approved" },
-    { name: "Clouie Bonza", nickname: "", role: "Maid of Honor", status: "approved" },
-    { name: "Anton Leo Jordan", nickname: "", role: "Groomsman", status: "approved" },
-    { name: "John Frankie Villaret", nickname: "", role: "Groomsman", status: "approved" },
-    { name: "Jazztine Malcolm Suarez", nickname: "", role: "Groomsman", status: "approved" },
-    { name: "Lance Laurence Lladoc", nickname: "", role: "Groomsman", status: "approved" },
-    { name: "John Harvey Mugatar", nickname: "", role: "Groomsman", status: "approved" },
-    { name: "Mark Nolido", nickname: "", role: "Groomsman", status: "approved" },
-    { name: "Ben Rommel Tanista", nickname: "", role: "Groomsman", status: "approved" },
-    { name: "Mark Laurence Cevallos", nickname: "", role: "Groomsman", status: "approved" },
-    { name: "Nick Ryan Bonza", nickname: "", role: "Groomsman", status: "approved" },
-    { name: "Bianca Nikola Lastima", nickname: "", role: "Bridesmaid", status: "approved" },
-    { name: "Johanne Ruth Geronca", nickname: "", role: "Bridesmaid", status: "approved" },
-    { name: "Erika Cosio", nickname: "", role: "Bridesmaid", status: "approved" },
-    { name: "Thessa Demapendan", nickname: "", role: "Bridesmaid", status: "approved" },
-    { name: "Patti Valencia", nickname: "", role: "Bridesmaid", status: "approved" },
-    { name: "Isha Arcolas", nickname: "", role: "Bridesmaid", status: "approved" },
-    { name: "Mae Marie Gabriela Tapada", nickname: "", role: "Bridesmaid", status: "approved" },
-    { name: "Jhing Balboa", nickname: "", role: "Bridesmaid", status: "approved" },
-    { name: "Jessel Villarias", nickname: "", role: "Bridesmaid", status: "approved" },
-    { name: "Jopherson Bagan", nickname: "", role: "Bible Bearer", status: "approved" },
-    { name: "Marlon Rivera III", nickname: "", role: "Ring Bearer", status: "approved" },
-    { name: "Margaux Evans Tamisen", nickname: "", role: "Flower Girl", status: "approved" },
-    { name: "Maxene Evans Tamisen", nickname: "", role: "Flower Girl", status: "approved" },
-    { name: "Theanna Nili Claveraz", nickname: "", role: "Flower Girl", status: "approved" },
+    { name: "Mr. Alvaro B. Ganal (+)", nickname: "", role: "Father of the Groom", status: "approved" },
+    { name: "Mrs. Alicia M. Ganal", nickname: "", role: "Mother of the Groom", status: "approved" },
+    { name: "Mr. Alfredo B. Alibuyog", nickname: "", role: "Father of the Bride", status: "approved" },
+    { name: "Mrs. Remedios T. Alibuyog", nickname: "", role: "Mother of the Bride", status: "approved" },
+    { name: "Judge Myra Sheila M. Nalupta", nickname: "", role: "Ninang", status: "approved" },
+    { name: "City Prosecutor Gifford L. Tumaneng", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Mrs. Marita C. Tumaneng", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Assistant Provincial Prosecutor Virgie Ines Lumontad", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Atty. Juan Conrado A. Respicio II", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Atty. Edito Alberto G. Balintona", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Mrs. Imelda Balintona", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Mr. Mariano B. Ganal", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Mrs. Asuncion Ganal", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Mr. Michael Salapare", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Mrs. Maribel Salapare", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Mr. Rodel Callueng", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Mrs. Delia Callueng", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Mrs. Rosita Ganal", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Mrs. Flordeliza Mateo", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Mr. Dennis Gaoanos", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Mr. Jonathan M. Manuel", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Mrs. Maria Victoria O. Manuel", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Mr. Amor Galat", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Mrs. Marilyn Galat", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Mr. Elmer R. Lagmay", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Mrs. Rosario T. Lagmay", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Mr. Frenie Trinidad", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Mrs. Madeline A. Trinidad", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Mr. Robert L. Alibuyog", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Mrs. Linda P. Alibuyog", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Mr. Francisco B. Tolentino", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Mrs. Venus G. Tolentino", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Mrs. Norma Pablo", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Mr. Jhon Paguirigan", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Mrs. Josie Paguirigan", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Mr. Johan C. Orcino", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Mrs. Edna L. Orcino", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Mr. Romeo V. Nicolas", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Mrs. Anita Nicolas", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Mrs. Cecilia L. Rivac", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Mrs. Justina Rosqueta", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Mr. Arthur Sangalang", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Mrs. Evelyn Sangalang", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Mr. Michael Maust", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Mrs. Violeta Maust", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Mr. Kevin Patrick Finn", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Mrs. Amparo Finn", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Mr. Felipe Miguel, Jr.", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Mrs. Avelina B. Miguel", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Mr. Nestor Marcos", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Mrs. Thelma Marcos", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Mr. James B. Juan", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Mrs. Glenda P. Juan", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Mr. Sadiri Baluran", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Mrs. Marie Baluran", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Mr. Maximo Morales", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Mrs. Concepcion A. Morales", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Jacquelyn Cristobal", nickname: "", role: "Candle Sponsor", status: "approved" },
+    { name: "Gener Ganal", nickname: "", role: "Candle Sponsor", status: "approved" },
+    { name: "Rica Mae B. Daenos", nickname: "", role: "Veil Sponsor", status: "approved" },
+    { name: "Ervin Ralph Lagmay", nickname: "", role: "Veil Sponsor", status: "approved" },
+    { name: "Maricel C. Julian", nickname: "", role: "Cord Sponsor", status: "approved" },
+    { name: "Raymark Agudong", nickname: "", role: "Cord Sponsor", status: "approved" },
+    { name: "Adonis M. Ganal", nickname: "", role: "Best Man", status: "approved" },
+    { name: "Rose Jane Rosacia", nickname: "", role: "Matron of Honor", status: "approved" },
+    { name: "Crisanto Alejandre", nickname: "", role: "Groomsman", status: "approved" },
+    { name: "Mart Rodney Ganal", nickname: "", role: "Groomsman", status: "approved" },
+    { name: "Christine Quiamas", nickname: "", role: "Bridesmaid", status: "approved" },
+    { name: "Ma. Chriserma R. Justo", nickname: "", role: "Bridesmaid", status: "approved" },
+    { name: "King Russel G. Cabading", nickname: "", role: "Bible Bearer", status: "approved" },
+    { name: "Rey Axel T. Alibuyog", nickname: "", role: "Ring Bearer", status: "approved" },
+    { name: "Mckenzie Andrei Ganal", nickname: "", role: "Coin Bearer", status: "approved" },
+    { name: "Reign Anjelo A. Ganal", nickname: "", role: "Banner Bearer", status: "approved" },
+    { name: "Abigail Kristel Ganal", nickname: "", role: "Flower Girl", status: "approved" },
+    { name: "Lyanna Agatha F. Siazon", nickname: "", role: "Flower Girl", status: "approved" },
   ] as Invite[],
 
   invitation:
@@ -356,9 +385,7 @@ export const defaultWedding = {
     intro:
       "With all that we have, we’ve been truly blessed.\nYour presence and prayers are all that we request.\nBut if you desire to give nonetheless,\na monetary gift would help us build our future together.",
     // accountNumber may be masked ("****7060"): it is then shown as is, without a "Copy number" button
-    accounts: [
-      { bank: "MariBank", accountName: "Ben Ezer Bonza", accountNumber: "****7060", qr: "/QR/MariBank.png" },
-    ],
+    accounts: [] as { bank: string; accountName: string; accountNumber: string; qr: string }[], // the section hides itself until an account is added
   },
 
   // Wedding playlist: a few favourite songs (YouTube links). Playing one pauses the background song; pausing or
@@ -419,8 +446,8 @@ export const defaultWedding = {
     showTime: true,
     showVenue: true,
     // lower part of the card (seen while it is drawn out, and when it pops up on "View Invitation")
-    cardNote: "Ceremony & Reception", // the venue is already named above it on the card
-    showReception: false, // same venue as the ceremony (shown above)
+    cardNote: "Reception to follow at", // the church is named above it on the card; the resort below
+    showReception: true,
     cardClosing: "We can't wait to celebrate with you",
     showHashtag: true,
     button: "View Invitation",
@@ -428,10 +455,10 @@ export const defaultWedding = {
     countText: "to go", // "48 days to go"
     todayText: "Today is the day",
     // handwritten captions on the 12 collage prints (only the polaroids — 1, 3, 5, 7, 8, 10, 12 — show one)
-    captions: ["first chapter", "", "you & me", "", "forever", "", "us, always", "", "", "♡", "", "02 · 11 · 27"] as string[],
-    bouquet: "/decoration/rose-corner.webp", // transparent image over an envelope corner; "" = none (see BOUQUETS in lib/opening.ts)
+    captions: ["first chapter", "", "you & me", "", "forever", "", "us, always", "", "", "♡", "", "01 · 29 · 27"] as string[],
+    bouquet: "/decoration/bottom-left-deco.webp", // transparent image over an envelope corner; "" = none (see BOUQUETS in lib/opening.ts)
     bouquetSide: "left" as "left" | "right",
-    seal: "/monogram/seal.webp", // wax seal picture (cracks in two on opening); "" = the drawn seal in the envelope colours
+    seal: "/monogram/new-seal.webp", // wax seal picture (cracks in two on opening); "" = the drawn seal in the envelope colours
     dust: true, // floating golden specks
     colors: {} as Record<string, string>, // envelope / liner / seal colours, see lib/opening.ts ({} = original)
   },
@@ -449,7 +476,7 @@ export const defaultWedding = {
       entourage: { m: "/images/entourage-m.webp", d: "/images/entourage-d.webp" },
       rsvp: { m: "/images/rsvp-m.webp", d: "/images/rsvp-d.webp" },
       thanks: { m: "/images/thanks-m.webp", d: "/images/thanks-d.webp" },
-      card: { d: "/images/landscape/couples%20(6).webp" },
+      card: { d: "/images/landscape/couples%20(1).webp" },
       // photos fanned out of the envelope, either side of the card (opening screen)
       envLeft: { m: "/images/portrait/couples%20(2).webp" },
       envRight: { m: "/images/portrait/couples%20(4).webp" },

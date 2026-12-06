@@ -39,7 +39,7 @@ function SpotCard({ s, i }: { s: Spot; i: number }) {
   );
 }
 
-/** "Explore Bacolod": sights near the ceremony and reception. Hides itself when no spot is shown. */
+/** "Explore Ilocos Norte": sights near the ceremony and reception. Hides itself when no spot is shown. */
 export default function Explore() {
   const e = useWedding().explore;
   const spots = (e?.spots ?? []).filter((s) => !s.hidden && s.name);

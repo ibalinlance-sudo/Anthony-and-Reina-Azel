@@ -1,11 +1,12 @@
 "use client";
-// "Order of the Day": an illustrated timeline. Each moment springs in as it scrolls into view, and a gold line
+// "Order of the Day": an illustrated timeline. Each moment flies in from its own side as it scrolls into view, and a gold line
 // fills down the timeline as you read, lighting each icon it reaches. Phones: line on the left;
 // desktop: line in the middle with the moments alternating either side.
 import { useEffect, useRef, useState } from "react";
 import { timelineIcon } from "@/lib/timeline";
+import { IconPin } from "./Icons";
 
-type Item = { time: string; label: string; note?: string; icon?: string };
+type Item = { time: string; label: string; place?: string; note?: string; icon?: string };
 
 export default function Timeline({ items }: { items: Item[] }) {
   const ref = useRef<HTMLOListElement>(null);
@@ -21,12 +22,15 @@ export default function Timeline({ items }: { items: Item[] }) {
       setSeen(new Set(lis.map((_, i) => i))); setLit(lis.length - 1); setProgress(1);
       return;
     }
-    // moments appear once, when they come into view
+    // moments fly in when they come into view, and reset once fully off screen so they fly in again next time
     const io = new IntersectionObserver((entries) => {
-      const add = entries.filter((e) => e.isIntersecting).map((e) => Number((e.target as HTMLElement).dataset.i));
-      if (add.length) setSeen((s) => new Set([...s, ...add]));
-      entries.forEach((e) => e.isIntersecting && io.unobserve(e.target));
-    }, { rootMargin: "0px 0px -12% 0px", threshold: 0.25 });
+      const add: number[] = [], drop: number[] = [];
+      entries.forEach((e) => {
+        const i = Number((e.target as HTMLElement).dataset.i);
+        if (e.intersectionRatio >= 0.25) add.push(i); else if (!e.isIntersecting) drop.push(i);
+      });
+      if (add.length || drop.length) setSeen((s) => { const n = new Set(s); add.forEach((i) => n.add(i)); drop.forEach((i) => n.delete(i)); return n; });
+    }, { rootMargin: "0px 0px -10% 0px", threshold: [0, 0.25] });
     lis.forEach((li) => io.observe(li));
 
     // the line follows the reader: it is filled down to 60% of the screen height
@@ -61,6 +65,7 @@ export default function Timeline({ items }: { items: Item[] }) {
             <div className="tl2-card">
               <span className="tl2-time">{s.time}</span>
               <span className="tl2-label">{s.label}</span>
+              {s.place && <span className="tl2-place"><IconPin aria-hidden />{s.place}</span>}
               {s.note && <span className="tl2-note">{s.note}</span>}
             </div>
           </li>

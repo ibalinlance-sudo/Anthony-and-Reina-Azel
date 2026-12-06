@@ -4,6 +4,7 @@ import Image from "next/image";
 import qrcode from "qrcode-generator";
 import { useWedding, usePhotoSlot } from "./WeddingProvider";
 import Timeline from "./Timeline";
+import SectionDeco from "./SectionDeco";
 
 const SLIDE_MS = 5000;
 
@@ -114,7 +115,8 @@ export default function Venues() {
     : [ceremony, reception];
 
   return (
-    <section id="details" className="section sec-ivory grain">
+    <section id="details" className="section sec-ivory grain has-deco">
+      <SectionDeco spots={["tl", "br", "mr", "ml"]} />
       <div className="container">
         <header className="sec-head reveal">
           <p className="eyebrow">The Wedding Day</p>

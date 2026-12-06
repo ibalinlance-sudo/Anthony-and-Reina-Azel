@@ -29,23 +29,27 @@ function Pair({ left, right }: { left?: Col; right?: Col }) {
   );
 }
 
-/** One heading over two mirrored name columns (Principal Sponsors: ninongs | ninangs). */
-function Split({ title, left, right }: { title: string; left: string[]; right: string[] }) {
-  if (!left.length && !right.length) return null;
-  // only one side filled in (everyone entered as "Principal Sponsor"): sponsors are listed as couples, so the 1st, 3rd, 5th…
-  // go left and the 2nd, 4th, 6th… right — each couple faces each other across the centre
-  if (!left.length || !right.length) {
-    const all = left.length ? left : right;
-    if (all.length > 1) [left, right] = [all.filter((_, i) => i % 2 === 0), all.filter((_, i) => i % 2 === 1)];
+/** Principal Sponsors in two columns, gentlemen (Ninong) left and ladies (Ninang) right. A Ninong followed by a
+ *  Ninang in the invite list are a couple and share a row; anyone else sits alone on their own side. */
+function Sponsors({ title, people }: { title: string; people: { name: string; female: boolean }[] }) {
+  if (!people.length) return null;
+  const rows: [string, string][] = [];
+  for (let i = 0; i < people.length; i++) {
+    const p = people[i], next = people[i + 1];
+    if (!p.female && next?.female) { rows.push([p.name, next.name]); i++; }
+    else rows.push(p.female ? ["", p.name] : [p.name, ""]);
   }
-  if (!right.length) return <Single col={{ title, names: left }} />;
   return (
     <div className="ent-row ent-split reveal">
       <h3 className="ent-role">{title}</h3>
-      <div className="ent-split-cols">
-        <div className="ent-col is-left"><Names names={left} /></div>
-        <div className="ent-col is-right"><Names names={right} /></div>
-      </div>
+      <ul className="ent-names ent-couples">
+        {rows.map(([m, f], i) => (
+          <li key={m + f + i} style={{ ["--i" as string]: i }}>
+            <span className="is-left">{m}</span>
+            <span className="is-right">{f}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -78,7 +82,7 @@ function Single({ col }: { col: Col }) {
   );
 }
 
-const BEARER_ORDER = ["Bible Bearer", "Ring Bearer", "Coin Bearer"];
+const BEARER_ORDER = ["Bible Bearer", "Ring Bearer", "Coin Bearer", "Banner Bearer"];
 
 export default function Entourage() {
   const wedding = useWedding();
@@ -107,13 +111,14 @@ export default function Entourage() {
           </header>
 
           <Pair left={{ title: "Parents of the Groom", names: names("parentsGroom") }} right={{ title: "Parents of the Bride", names: names("parentsBride") }} />
-          <Split title="Principal Sponsors" left={names("ninongs")} right={names("ninangs")} />
+          <Sponsors title="Principal Sponsors" people={[...g.ninongs.map((m) => ({ m, female: false })), ...g.ninangs.map((m) => ({ m, female: true }))]
+            .sort((a, b) => a.m.index - b.m.index).map(({ m, female }) => ({ name: m.invite.name, female }))} />
           <Trio cols={[
             { title: "Candle Sponsors", names: names("candleSponsors") },
             { title: "Veil Sponsors", names: names("veilSponsors") },
             { title: "Cord Sponsors", names: names("cordSponsors") },
           ]} />
-          <Pair left={{ title: "Best Man", names: names("bestMan") }} right={{ title: "Maid of Honor", names: names("maidOfHonor") }} />
+          <Pair left={{ title: "Best Man", names: names("bestMan") }} right={{ title: g.maidOfHonor.some((m) => /matron/i.test(m.invite.role)) ? "Matron of Honor" : "Maid of Honor", names: names("maidOfHonor") }} />
           <Pair left={{ title: "Groomsmen", names: names("groomSquad") }} right={{ title: "Bridesmaids", names: names("brideSquad") }} />
           {chunks(bearers.filter((b) => b.names.length), 3).map((row, i) => <Trio key={`b${i}`} cols={row} />)}
           {g.flowerGirls.length > 0 && <Single col={{ title: "Flower Girls", names: names("flowerGirls") }} />}
