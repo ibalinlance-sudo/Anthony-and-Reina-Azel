@@ -38,6 +38,17 @@ export default function Opening() {
     document.body.classList.toggle("locked", stage !== "open" || menu);
   }, [stage, menu]);
 
+  // while the envelope is up the screen stays put on phones: the page is pinned (html.intro-open) and drags are ignored
+  // (iOS Safari still pans a page with overflow: hidden, so touchmove is cancelled too; taps are unaffected)
+  useEffect(() => {
+    if (stage === "open") return;
+    const html = document.documentElement;
+    html.classList.add("intro-open");
+    const stop = (e: TouchEvent) => { if (e.cancelable) e.preventDefault(); };
+    document.addEventListener("touchmove", stop, { passive: false });
+    return () => { html.classList.remove("intro-open"); document.removeEventListener("touchmove", stop); };
+  }, [stage]);
+
   useEffect(() => {
     const onScroll = () => setSolid(window.scrollY > window.innerHeight * 0.85);
     onScroll();

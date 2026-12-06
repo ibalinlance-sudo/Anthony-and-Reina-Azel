@@ -5,54 +5,53 @@ import type { CustomFont, FontRole, Sizes } from "./theme";
 // ─────────────────────────────────────────────────────────────
 
 export const defaultWedding = {
-  // The site shows the groom first, as the couple's lettering reads: "Ian & Jasmin"
-  groom: "Ian",
-  bride: "Jasmin",
-  groomFull: "Ian John Montalbo",
-  brideFull: "Jasmin Mendoza",
-  monogram: ["I", "J"] as [string, string],
-  monogramImage: "/monogram/monogram-web.png", // transparent PNG, dark shapes (made from Monogram.png)
-  // the couple's names as lettering (loader, envelope card, hero); "" = typed names instead (made from coupleName.png)
+  // The site shows the groom first, as the couple's lettering reads: "Ben and Tere"
+  groom: "Ben",
+  bride: "Tere",
+  groomFull: "Ben Ezer Bonza",
+  brideFull: "Tere Mil Jordan",
+  monogram: ["B", "T"] as [string, string],
+  monogramImage: "/monogram/monogram-web.png", // transparent PNG, dark shapes (made from monogram.png)
+  // the couple's names as lettering (loader, envelope card, hero); "" = typed names instead (made from coupleName.png, recoloured burgundy)
   nameImage: "/monogram/couple-name.webp",
   hashtag: "", // TODO: the couple's wedding hashtag, if they have one ("" hides it)
 
-  // ISO date with Philippine timezone offset (+08:00) — ceremony start
-  dateISO: "2027-02-28T14:00:00+08:00",
-  dateLabel: "February 28, 2027",
+  // ISO date with Philippine timezone offset (+08:00) — guests are invited for 3:00 PM (ceremony at 4:00 PM)
+  dateISO: "2027-02-11T15:00:00+08:00",
+  dateLabel: "February 11, 2027",
+  endISO: "2027-02-11T21:00:00+08:00", // after the send-off (for search engines' event listing)
 
   meta: {
-    title: "Ian & Jasmin · February 28, 2027 · Wedding Invitation",
-    description: "Together with their families, Ian John Montalbo & Jasmin Mendoza invite you to celebrate their wedding on Sunday, February 28, 2027 at Sacred Heart Seminary and Shrine (Lupit Church), with the reception at Sugarland Hotel, Bacolod City. Open your invitation and kindly RSVP.",
-    // link preview shown in Messenger, Viber, WhatsApp, iMessage… (about 1.91 : 1)
-    image: "/og/LinkPreview.png",
-    imageWidth: 1731, // the real size of the picture above, sent with the preview so apps can lay it out before loading it
-    imageHeight: 909,
+    title: "Ben & Tere · February 11, 2027 · Wedding Invitation",
+    description: "Together with their families, Ben Ezer Bonza & Tere Mil Jordan joyfully invite you to celebrate their wedding on Thursday, February 11, 2027 at 3:00 PM, at May’s Garden, Bacolod City. Open your invitation and kindly RSVP.",
+    // link preview shown in Messenger, Viber, WhatsApp, iMessage… (1200 × 630 JPEG made from og/LinkPreview.png)
+    image: "/og/ben-tere-preview.jpg",
+    imageWidth: 1200, // the real size of the picture above, sent with the preview so apps can lay it out before loading it
+    imageHeight: 630,
   },
 
-  // Background music. TikTok links can't be played directly — save the song as an mp3
-  // in /public/music and set e.g. "/music/song.mp3". Source: https://vt.tiktok.com/ZSpDoaxwU/
-  music: "/audio/Pasilyo%20(by%20%40sunkissedlolamusic)%20Violin%20Cover%20by%20Emil%20Francisco.mp3", // "Pasilyo" (SunKissed Lola), violin cover by Emil Francisco; loops after the envelope opens
+  // Background music (loops after the envelope opens)
+  music: "/audio/Truly%20Madly%20Deeply.mp3", // "Truly Madly Deeply"
 
+  // Ceremony and reception are both at May's Garden: the same venue is shown once, as "Ceremony & Reception"
+  // (components/Venues.tsx combines them whenever the two names match).
   ceremony: {
     label: "Ceremony",
-    name: "Sacred Heart Seminary and Shrine – Lupit Church",
-    address: "Bacolod City, Negros Occidental, Philippines", // TODO: confirm the full address with the couple
-    time: "2:00 PM",
+    name: "May’s Garden",
+    address: "Araneta Ave, Bacolod, 6100 Negros Occidental, Philippines",
+    time: "3:00 PM",
     image: "ceremony",
-    images: ["/images/details/ceremony-lupit.webp"] as string[],
-    // photo from Wikimedia Commons (CC BY-SA 3.0): the licence asks for the credit, shown on the photo
-    credit: "Elmer B. Domingo, CC BY-SA 3.0",
-    creditUrl: "https://commons.wikimedia.org/wiki/File:Shrine_of_Sacred_Heart.JPG",
-    mapUrl: "https://www.google.com/maps/search/?api=1&query=Sacred+Heart+Seminary+and+Shrine+Lupit+Church+Bacolod",
+    images: ["/images/details/venue-1.webp", "/images/details/venue-2.webp", "/images/details/venue-3.webp", "/images/details/venue-4.webp"] as string[],
+    mapUrl: "https://maps.app.goo.gl/4yHng5ovhaqZTYLMA",
   },
   reception: {
     label: "Reception",
-    name: "Sugarland Hotel",
-    address: "Araneta Street, Araneta Ave, Bacolod, 6100 Negros Occidental, Philippines",
-    time: "4:00 PM",
+    name: "May’s Garden",
+    address: "Araneta Ave, Bacolod, 6100 Negros Occidental, Philippines",
+    time: "6:00 PM",
     image: "reception",
-    images: ["/images/details/reception-1.webp", "/images/details/reception-2.webp", "/images/details/reception-3.webp", "/images/details/reception-4.webp"] as string[],
-    mapUrl: "https://maps.app.goo.gl/XTAFiArKwbpYQQD49",
+    images: ["/images/details/venue-1.webp", "/images/details/venue-2.webp", "/images/details/venue-3.webp", "/images/details/venue-4.webp"] as string[],
+    mapUrl: "https://maps.app.goo.gl/4yHng5ovhaqZTYLMA",
   },
 
   // Save the Date film (YouTube), shown right after the calendar. Paste any YouTube link in the dashboard.
@@ -78,44 +77,42 @@ export const defaultWedding = {
         text: "Adventures and quiet days, challenges and celebrations — through every season we learned that home is wherever we are together." },
       { when: "One unforgettable day", title: "The Question", image: "/images/portrait/couples%20(6).webp",
         text: "With a full heart and a little trembling, one question was asked — and the answer was the easiest “yes” ever spoken." },
-      { when: "February 28, 2027", title: "Forever Begins", image: "/images/portrait/couples%20(7).webp",
+      { when: "February 11, 2027", title: "Forever Begins", image: "/images/portrait/couples%20(7).webp",
         text: "Now we begin our greatest chapter yet, and we would love for you to be there as we say “I do.”" },
     ] as StoryChapter[],
   },
 
   // Order of the day (edit times in the dashboard)
   schedule: [
-    { time: "1:30 PM", label: "Guest Arrival at Church", note: "Sacred Heart Seminary and Shrine – Lupit Church" },
-    { time: "2:00 PM", label: "Wedding Ceremony" },
-    { time: "3:00 PM", label: "Photo Session" },
-    { time: "4:00 PM", label: "Start of Program", note: "Sugarland Hotel" },
-    { time: "4:15 PM", label: "Grand Entrance" },
-    { time: "5:30 PM", label: "Wedding Feast" },
-  ] as { time: string; label: string; note?: string }[],
+    { time: "3:00 PM", label: "Guest Arrival", note: "May’s Garden" },
+    { time: "4:00 PM", label: "Ceremony" },
+    { time: "5:00 PM", label: "Photo Session" },
+    { time: "5:30 PM", label: "Cocktail Hour" },
+    { time: "6:00 PM", label: "Start of Program" },
+    { time: "6:15 PM", label: "Newlyweds’ Entrance" },
+    { time: "6:30 PM", label: "Wedding Feast" },
+    { time: "6:45 PM", label: "Cake Cutting" },
+    { time: "7:00 PM", label: "First Dance" },
+    { time: "7:30 PM", label: "Speeches" },
+    { time: "8:30 PM", label: "After Party & Send Off" },
+  ] as { time: string; label: string; note?: string; icon?: string }[], // icon: picked from the label (lib/timeline.ts), or name one
 
   // Where to Stay: recommended hotels for out-of-town guests (the section hides itself when the list is empty)
   accommodation: {
     eyebrow: "For Our Out-of-Town Guests",
     title: "Where to Stay",
     intro:
-      "Travelling from afar to celebrate with us? We are so grateful, and we want you to rest well. Here are a few places in Bacolod City we recommend, all a short drive from the ceremony and the reception.",
+      "Travelling from afar to celebrate with us? We are so grateful, and we want you to rest well. Here are a few places in Bacolod City we recommend, all a short drive from May’s Garden.",
     note: "Rooms may fill up around the wedding date, so we suggest booking early. If you need any help planning your stay, don’t hesitate to reach out to us.",
-    // Sugarland uses the couple's reception photos; the others have none (hotel pictures belong to the hotels).
+    // Photos: Wikimedia Commons, CC BY-SA (credit is shown on each card, as the licence requires).
     hotels: [
-      {
-        name: "Sugarland Hotel",
-        address: "Araneta Street, Araneta Ave, Bacolod City",
-        mapUrl: "https://maps.app.goo.gl/XTAFiArKwbpYQQD49",
-        note: "Our reception venue. Stay right where the celebration is: a classic Bacolod hotel with an outdoor pool, a short walk from Gaisano City Mall.",
-        images: ["/images/details/reception-1.webp", "/images/details/reception-2.webp"],
-        hidden: false,
-      },
       {
         name: "Seda Capitol Central",
         address: "Lacson Street corner North Capitol Road, Bacolod City",
         mapUrl: "https://www.google.com/maps/search/?api=1&query=Seda+Capitol+Central+Bacolod",
         note: "A modern hotel beside Ayala Malls Capitol Central, steps from the Provincial Capitol lagoon, with plenty of places to eat nearby.",
-        images: [],
+        images: ["/images/stay/seda-lacson.webp"],
+        credit: "Patrickroque01, CC BY-SA 4.0", creditUrl: "https://commons.wikimedia.org/wiki/File:Bacolod_downtown,_Lacson_Street,_capitol_area_(Bacolod,_Negros_Occidental;_11-01-2022).jpg",
         hidden: false,
       },
       {
@@ -123,7 +120,8 @@ export const defaultWedding = {
         address: "14th Lacson Street, Bacolod City",
         mapUrl: "https://www.google.com/maps/search/?api=1&query=L%27Fisher+Hotel+Bacolod",
         note: "A long-time Bacolod favourite on Lacson Street, close to the city’s restaurants and cafés.",
-        images: [],
+        images: ["/images/stay/lfisher-1.webp", "/images/stay/lfisher-2.webp"],
+        credit: "Choi2451, CC BY-SA 3.0", creditUrl: "https://commons.wikimedia.org/wiki/File:Swimming_pool_in_the_L%27_Fisher_Hotel_at_daytime.jpg",
         hidden: false,
       },
     ] as Hotel[],
@@ -134,10 +132,10 @@ export const defaultWedding = {
   explore: {
     eyebrow: "While You’re in Town",
     title: "Explore Bacolod",
-    intro: "Staying a little longer? These are some of our favourite spots in and around the City of Smiles, most of them a short drive from the church and the hotel.",
+    intro: "Staying a little longer? These are some of our favourite spots in and around the City of Smiles, most of them a short drive from May’s Garden.",
     spots: [
       {
-        name: "San Sebastian Cathedral", kind: "Heritage church", distance: "About 5 minutes from Sugarland Hotel",
+        name: "San Sebastian Cathedral", kind: "Heritage church", distance: "In downtown Bacolod",
         address: "Rizal Street, Bacolod City",
         note: "Bacolod’s 19th-century coral-stone cathedral, facing the public plaza. Free to visit outside of Mass.",
         images: ["/images/explore/cathedral.webp"],
@@ -195,37 +193,29 @@ export const defaultWedding = {
     ] as Spot[],
   },
 
+  // "Martini Rogue" palette
   motif: [
-    { name: "Emerald Green", hex: "#0F4A32" },
+    { name: "Deep Burgundy", hex: "#5B0F1F" },
+    { name: "Deep Crimson", hex: "#8A1C2B" },
+    { name: "Deep Emerald", hex: "#0F4A32" },
     { name: "Sage Green", hex: "#9CAF88" },
-    { name: "Cream", hex: "#F3EDDC" },
-    { name: "Beige", hex: "#D8C6A5" },
-    { name: "Gray", hex: "#8E8E89" },
+    { name: "Ivory White", hex: "#F6F1E4" },
   ],
 
   dressCode: {
-    subtitle: "For our guests", // under the title; "" = none
-    guideImage: "/images/details/guest-attire.webp", // attire illustration under the banner; "" = none (made from guestAttire.png)
+    subtitle: "Martini Rogue", // under the title (the motif's name); "" = none
+    guideImage: "/images/details/attire.webp", // attire illustration under the banner; "" = none (made from Attire.png)
     showGuide: true,
-    kind: "Semi Formal/Formal", // heading above the color circles; "" = none
+    kind: "Formal Attire", // heading above the color circles; "" = none
     showMotif: true, // the color circles
-    intro: "You may choose any of the colors above in a semi-formal or formal attire.", // "" = none
-    showGroups: true, // the Principal Sponsors / Guests dropdowns
+    intro: "Our palette: Deep Burgundy / Crimson, Deep Emerald, Sage Green and Ivory White.", // "" = none
+    showGroups: true, // the Attire Guide dropdown (the first one starts open)
     groups: [
       {
-        title: "Principal Sponsors",
-        gentlemen: "Ninongs — Black suit and pants",
-        ladies: "Ninangs — Neutral color gown",
-        colors: ["#0F4A32", "#D8C6A5", "#F3EDDC"],
-        image: "",
-        hidden: false,
-      },
-      {
-        title: "Guests",
-        gentlemen: "Semi formal / formal attire in our color shades",
-        ladies: "Semi formal / formal attire in our color shades",
-        colors: ["#0F4A32", "#9CAF88", "#D8C6A5", "#8E8E89"],
-        note: "Please do not wear white.",
+        title: "Attire Guide",
+        gentlemen: "Barong",
+        ladies: "Formal attire in Deep Crimson, Deep Emerald, Sage Green or Ivory White",
+        colors: ["#8A1C2B", "#0F4A32", "#9CAF88", "#F6F1E4"],
         image: "",
         hidden: false,
       },
@@ -258,55 +248,67 @@ export const defaultWedding = {
   // label = heading on the site, ask = the "Will you be …?" text. e.g. { label: "Candle Sponsors", ask: "our candle sponsor" }
   customRoles: [] as CustomRole[],
   // the line under "The Entourage" heading: the two families' surnames
-  entourageFamilies: "Montalbo – Mendoza",
+  entourageFamilies: "Bonza – Jordan",
   // The approved Entourage. The "Invites" tab of the Google Sheet (lib/content.ts) wins as soon as it has anyone in it;
   // while it is empty, this list is shown. Principal Sponsors are listed as couples (they pair up across the two columns).
   invites: [
-    { name: "Juran V. Toledo", nickname: "", role: "Best Man", status: "approved" },
-    { name: "Jeniffer J. Mendoza", nickname: "", role: "Maid of Honor", status: "approved" },
-    { name: "Charles Kristian B. Taran", nickname: "", role: "Groomsman", status: "approved" },
-    { name: "Janine J. Mendoza", nickname: "", role: "Bridesmaid", status: "approved" },
-    { name: "Noel G. Manicang", nickname: "", role: "Groomsman", status: "approved" },
-    { name: "Alriz Marie S. Diopenes", nickname: "", role: "Bridesmaid", status: "approved" },
-    { name: "Jaymel B. Genobata", nickname: "", role: "Groomsman", status: "approved" },
-    { name: "Pearl Angelu S. Sumanga", nickname: "", role: "Bridesmaid", status: "approved" },
-    { name: "Joven B. Ticao", nickname: "", role: "Groomsman", status: "approved" },
-    { name: "Mercedes E. Pitogo", nickname: "", role: "Bridesmaid", status: "approved" },
-    { name: "Rogie Mar V. Cabangil", nickname: "", role: "Groomsman", status: "approved" },
-    { name: "Erika Yasmin Soreño", nickname: "", role: "Bridesmaid", status: "approved" },
-    { name: "Bryan J. Demasu-ay", nickname: "", role: "Candle Sponsor", status: "approved" },
-    { name: "Laneibel M. Francisco", nickname: "", role: "Candle Sponsor", status: "approved" },
-    { name: "Noel G. Salvilla", nickname: "", role: "Veil Sponsor", status: "approved" },
-    { name: "Nilabelle M. Salvilla", nickname: "", role: "Veil Sponsor", status: "approved" },
-    { name: "Lucky Brite Ortiz", nickname: "", role: "Cord Sponsor", status: "approved" },
-    { name: "Annalyn M. Quimson", nickname: "", role: "Cord Sponsor", status: "approved" },
-    { name: "Shanty Katipunan", nickname: "", role: "Flower Girl", status: "approved" },
-    { name: "Bella Yviana Francisco", nickname: "", role: "Flower Girl", status: "approved" },
-    { name: "Zyren C. Demavibas", nickname: "", role: "Flower Girl", status: "approved" },
-    { name: "Neil Oliver M. Francisco", nickname: "", role: "Ring Bearer", status: "approved" },
-    { name: "Austin Nicholai M. Quimson", nickname: "", role: "Bible Bearer", status: "approved" },
-    { name: "Eduard Arthur D. Cuesta", nickname: "", role: "Coin Bearer", status: "approved" },
-    { name: "John Vergel Katipunan", nickname: "", role: "Principal Sponsor", status: "approved" },
-    { name: "Anjenette A. Katipunan", nickname: "", role: "Principal Sponsor", status: "approved" },
-    { name: "Roberto D. Ortiz", nickname: "", role: "Principal Sponsor", status: "approved" },
-    { name: "Imelda S. Ortiz", nickname: "", role: "Principal Sponsor", status: "approved" },
-    { name: "Jago O. Encarnacion", nickname: "", role: "Principal Sponsor", status: "approved" },
-    { name: "Genalyn B. Encarnacion", nickname: "", role: "Principal Sponsor", status: "approved" },
-    { name: "Ronilo Mendoza", nickname: "", role: "Principal Sponsor", status: "approved" },
-    { name: "Luz Mendoza", nickname: "", role: "Principal Sponsor", status: "approved" },
-    { name: "Marvin Bastida", nickname: "", role: "Principal Sponsor", status: "approved" },
-    { name: "Honeybee J. Ruiz", nickname: "", role: "Principal Sponsor", status: "approved" },
-    { name: "Donato Binas", nickname: "", role: "Principal Sponsor", status: "approved" },
-    { name: "Ma. Lourdes Eudela", nickname: "", role: "Principal Sponsor", status: "approved" },
-    { name: "Mario Marco", nickname: "", role: "Principal Sponsor", status: "approved" },
-    { name: "Analyn P. Adorias", nickname: "", role: "Principal Sponsor", status: "approved" },
+    { name: "Benito Bonza Jr.", nickname: "", role: "Father of the Groom", status: "approved" },
+    { name: "Mark Anthony Jordan", nickname: "", role: "Father of the Bride", status: "approved" },
+    { name: "Gemma Jordan", nickname: "", role: "Mother of the Bride", status: "approved" },
+    { name: "Hector Regalado", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Charito Regalado", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Marlon Rivera", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Katrina Rivera", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Rey Tilos", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Rizalie Tilos", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Rujene Lapastora", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Dolores Lapastora", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Ike Treyes", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Teresita Treyes", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Hensley Cecile", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Jhing Mombay", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Don Janapon", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Karen Janapon", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Chester Elias", nickname: "", role: "Ninong", status: "approved" },
+    { name: "Irene Elias", nickname: "", role: "Ninang", status: "approved" },
+    { name: "Gene Senining", nickname: "", role: "Candle Sponsor", status: "approved" },
+    { name: "Cha Senining", nickname: "", role: "Candle Sponsor", status: "approved" },
+    { name: "Noel Claveraz", nickname: "", role: "Veil Sponsor", status: "approved" },
+    { name: "Nadine Claveraz", nickname: "", role: "Veil Sponsor", status: "approved" },
+    { name: "Melocent Tamisens", nickname: "", role: "Cord Sponsor", status: "approved" },
+    { name: "Zendy Evans Tamisens", nickname: "", role: "Cord Sponsor", status: "approved" },
+    { name: "Mel Pillora", nickname: "", role: "Best Man", status: "approved" },
+    { name: "Clouie Bonza", nickname: "", role: "Maid of Honor", status: "approved" },
+    { name: "Anton Leo Jordan", nickname: "", role: "Groomsman", status: "approved" },
+    { name: "John Frankie Villaret", nickname: "", role: "Groomsman", status: "approved" },
+    { name: "Jazztine Malcolm Suarez", nickname: "", role: "Groomsman", status: "approved" },
+    { name: "Lance Laurence Lladoc", nickname: "", role: "Groomsman", status: "approved" },
+    { name: "John Harvey Mugatar", nickname: "", role: "Groomsman", status: "approved" },
+    { name: "Mark Nolido", nickname: "", role: "Groomsman", status: "approved" },
+    { name: "Ben Rommel Tanista", nickname: "", role: "Groomsman", status: "approved" },
+    { name: "Mark Laurence Cevallos", nickname: "", role: "Groomsman", status: "approved" },
+    { name: "Nick Ryan Bonza", nickname: "", role: "Groomsman", status: "approved" },
+    { name: "Bianca Nikola Lastima", nickname: "", role: "Bridesmaid", status: "approved" },
+    { name: "Johanne Ruth Geronca", nickname: "", role: "Bridesmaid", status: "approved" },
+    { name: "Erika Cosio", nickname: "", role: "Bridesmaid", status: "approved" },
+    { name: "Thessa Demapendan", nickname: "", role: "Bridesmaid", status: "approved" },
+    { name: "Patti Valencia", nickname: "", role: "Bridesmaid", status: "approved" },
+    { name: "Isha Arcolas", nickname: "", role: "Bridesmaid", status: "approved" },
+    { name: "Mae Marie Gabriela Tapada", nickname: "", role: "Bridesmaid", status: "approved" },
+    { name: "Jhing Balboa", nickname: "", role: "Bridesmaid", status: "approved" },
+    { name: "Jessel Villarias", nickname: "", role: "Bridesmaid", status: "approved" },
+    { name: "Jopherson Bagan", nickname: "", role: "Bible Bearer", status: "approved" },
+    { name: "Marlon Rivera III", nickname: "", role: "Ring Bearer", status: "approved" },
+    { name: "Margaux Evans Tamisen", nickname: "", role: "Flower Girl", status: "approved" },
+    { name: "Maxene Evans Tamisen", nickname: "", role: "Flower Girl", status: "approved" },
+    { name: "Theanna Nili Claveraz", nickname: "", role: "Flower Girl", status: "approved" },
   ] as Invite[],
 
   invitation:
     "We invite you to join us as we receive the blessing of God on our marriage and share the joy of this beautiful beginning of our life together.",
 
   rsvp: {
-    deadline: "January 28, 2027", // TODO: confirm RSVP deadline with the couple
+    deadline: "January 11, 2027", // TODO: confirm RSVP deadline with the couple
     // "A note on guests"
     message:
       "We can’t wait to celebrate with you! Please note that we are unable to extend invitations beyond those listed due to limited seating. Thank you for understanding!",
@@ -353,10 +355,9 @@ export const defaultWedding = {
   gifts: {
     intro:
       "With all that we have, we’ve been truly blessed.\nYour presence and prayers are all that we request.\nBut if you desire to give nonetheless,\na monetary gift would help us build our future together.",
-    // TODO: replace with the couple's real accounts and QR images
+    // accountNumber may be masked ("****7060"): it is then shown as is, without a "Copy number" button
     accounts: [
-      { bank: "Bank", accountName: "To follow", accountNumber: "To follow", qr: "" },
-      { bank: "GCash", accountName: "To follow", accountNumber: "To follow", qr: "" },
+      { bank: "MariBank", accountName: "Ben Ezer Bonza", accountNumber: "****7060", qr: "/QR/MariBank.png" },
     ],
   },
 
@@ -418,8 +419,8 @@ export const defaultWedding = {
     showTime: true,
     showVenue: true,
     // lower part of the card (seen while it is drawn out, and when it pops up on "View Invitation")
-    cardNote: "Reception to follow",
-    showReception: true,
+    cardNote: "Ceremony & Reception", // the venue is already named above it on the card
+    showReception: false, // same venue as the ceremony (shown above)
     cardClosing: "We can't wait to celebrate with you",
     showHashtag: true,
     button: "View Invitation",
@@ -427,8 +428,8 @@ export const defaultWedding = {
     countText: "to go", // "48 days to go"
     todayText: "Today is the day",
     // handwritten captions on the 12 collage prints (only the polaroids — 1, 3, 5, 7, 8, 10, 12 — show one)
-    captions: ["first chapter", "", "you & me", "", "forever", "", "us, always", "", "", "♡", "", "02 · 28 · 27"] as string[],
-    bouquet: "/decoration/bottomleft.webp", // transparent image over an envelope corner; "" = none (see BOUQUETS in lib/opening.ts)
+    captions: ["first chapter", "", "you & me", "", "forever", "", "us, always", "", "", "♡", "", "02 · 11 · 27"] as string[],
+    bouquet: "/decoration/rose-corner.webp", // transparent image over an envelope corner; "" = none (see BOUQUETS in lib/opening.ts)
     bouquetSide: "left" as "left" | "right",
     seal: "/monogram/seal.webp", // wax seal picture (cracks in two on opening); "" = the drawn seal in the envelope colours
     dust: true, // floating golden specks
@@ -480,8 +481,8 @@ export const defaultWedding = {
 };
 
 export type PhotoSlot = { m?: string; d?: string };
-/** A recommended place to stay (Where to Stay section). */
-export type Hotel = { name: string; address: string; mapUrl: string; note?: string; images: string[]; hidden?: boolean };
+/** A recommended place to stay (Where to Stay section). credit/creditUrl: photo attribution, shown on the card. */
+export type Hotel = { name: string; address: string; mapUrl: string; note?: string; images: string[]; credit?: string; creditUrl?: string; hidden?: boolean };
 /** A place worth visiting near the venues (Explore section). credit/creditUrl: photo attribution, shown on the card. */
 export type Spot = { name: string; kind?: string; distance?: string; address?: string; note?: string; images: string[]; mapUrl?: string; credit?: string; creditUrl?: string; hidden?: boolean };
 /** One dropdown in the Dress Code section (Principal Sponsors, Guests, …). */

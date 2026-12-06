@@ -23,17 +23,17 @@ const MAP = {
   loader:    { d: D(4) },
   hero:      { m: M(6), d: D(1) },
   savedate:  { m: M(1), d: D(6) },
-  ceremony:  { d: D(7) },
+  ceremony:  { d: D(3) },
   reception: { d: D(2) },
   dresscode: { m: M(4), d: D(5) },
-  entourage: { m: M(5), d: D(7) },
+  entourage: { m: M(5), d: D(4) },
   polaroid:  { m: M(2) },
   rsvp:      { m: M(7), d: D(6) },
   thanks:    { m: M(3), d: D(3) },
   // gallery
   g1: { m: M(6) }, g2: { d: D(1) }, g3: { m: M(2) }, g4: { d: D(6) },
   g5: { m: M(5) }, g6: { d: D(5) }, g7: { m: M(4) }, g8: { d: D(2) },
-  g9: { m: M(7) }, g10: { d: D(7) }, g11: { m: M(1) }, g12: { d: D(4) },
+  g9: { m: M(7) }, g10: { d: D(3) }, g11: { m: M(1) }, g12: { d: D(4) },
 };
 
 const out = 'public/images';
@@ -49,7 +49,7 @@ for (const [name, src] of Object.entries(MAP)) {
 }
 
 // Small prints for the opening-screen collage (c1..c12)
-const THUMBS = [M(6), D(1), M(1), D(6), M(5), D(7), M(2), M(7), D(2), M(4), D(5), M(3)];
+const THUMBS = [M(6), D(1), M(1), D(6), M(5), M(8), M(2), M(7), D(2), M(4), D(5), M(3)];
 for (const [i, file] of THUMBS.entries()) {
   const dest = path.join(out, `c${i + 1}.webp`);
   await sharp(file).rotate().resize({ width: 520, withoutEnlargement: true }).webp({ quality: 70 }).toFile(dest);

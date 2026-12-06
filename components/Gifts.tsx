@@ -40,7 +40,10 @@ export default function Gifts() {
 
         <div className={`gift-cards gift-n${Math.min(accounts.length, 3)} reveal d2`}>
           {accounts.map((a, k) => {
-            const hasNumber = /\d/.test(a.accountNumber);
+            // a masked number ("****7060") is shown as it is: there is nothing useful to copy
+            const masked = /[*•x]{3,}/i.test(a.accountNumber);
+            const hasNumber = /\d/.test(a.accountNumber) && !masked;
+            const soon = !/\d/.test(a.accountNumber);
             return (
               <article key={a.bank + k} className={`gift-card ${k === active ? "is-active" : ""}`} aria-label={`${a.bank} details`}>
                 <span className="gift-frame" aria-hidden />
@@ -62,7 +65,7 @@ export default function Gifts() {
                   </div>
                   <div>
                     <dt className="gift-label">Account number</dt>
-                    <dd className={`gift-num ${hasNumber ? "" : "is-soon"}`}>
+                    <dd className={`gift-num ${soon ? "is-soon" : ""}`}>
                       {hasNumber ? (
                         <button type="button" className="gift-num-copy" onClick={() => copy(k, a.bank, a.accountNumber)} aria-label={`Copy ${a.bank} account number ${a.accountNumber}`}>
                           <span>{a.accountNumber}</span>

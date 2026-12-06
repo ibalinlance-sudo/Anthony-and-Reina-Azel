@@ -13,7 +13,7 @@ function highlightAttire(text: string) {
 
 export default function DressCode() {
   const wedding = useWedding();
-  const [open, setOpen] = useState<number | null>(null);
+  const [open, setOpen] = useState<number | null>(0); // the first group (Attire Guide) starts open
   const dc = wedding.dressCode;
   const groups = dc.showGroups === false ? [] : dc.groups.filter((g) => !g.hidden);
   const showMotif = dc.showMotif !== false && wedding.motif.length > 0;

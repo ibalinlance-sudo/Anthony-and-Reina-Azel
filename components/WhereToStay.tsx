@@ -8,7 +8,14 @@ function HotelCard({ h, i }: { h: Hotel; i: number }) {
   const images = (h.images ?? []).filter(Boolean);
   return (
     <article className={`venue reveal d${(i % 3) + 1}`}>
-      {images.length > 0 && <VenueSlides images={images} alt={h.name} delay={5000 + i * 1200} />}
+      {images.length > 0 && (
+        <div className="spot-media">
+          <VenueSlides images={images} alt={h.name} delay={5000 + i * 1200} />
+          {h.credit && (
+            <a className="spot-credit" href={h.creditUrl || undefined} target="_blank" rel="noopener noreferrer">Photo: {h.credit}</a>
+          )}
+        </div>
+      )}
       <div className="venue-body">
         <div className="venue-top">
           <span className="venue-label">Recommended Stay</span>

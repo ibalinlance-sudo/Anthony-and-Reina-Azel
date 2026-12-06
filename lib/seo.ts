@@ -26,7 +26,7 @@ export function shareMeta(w: Wedding, to?: string | null): Metadata {
   const description = invite
     ? `We’re getting married on ${weekdayOf(w)}, ${w.dateLabel}! Open your personal invitation from ${couple}.`
     : w.meta.description;
-  const alt = `${couple} — wedding invitation · ${weekdayOf(w)}, ${w.dateLabel} · ${w.ceremony.name}`;
+  const alt = `${couple} — wedding invitation · ${weekdayOf(w)}, ${w.dateLabel}${w.ceremony.time ? `, ${w.ceremony.time}` : ""} · ${w.ceremony.name}`;
   const type = img?.endsWith(".png") ? "image/png" : img?.endsWith(".webp") ? "image/webp" : "image/jpeg";
   // the built-in picture's real size; any other picture is declared at the usual 1200×630
   const own = img === defaultWedding.meta.image;
@@ -44,10 +44,11 @@ export function shareMeta(w: Wedding, to?: string | null): Metadata {
   };
 }
 
-/** schema.org Event for search engines: the ceremony, with the reception venue as a second location. */
+/** schema.org Event for search engines: the ceremony, with the reception venue as a second location (one place when they match). */
 export function eventJsonLd(w: Wedding) {
   const couple = `${w.groom} & ${w.bride}`;
-  const place = (v: { name: string; address: string }) => ({ "@type": "Place", name: v.name, address: v.address });
+  const place = (v: { name: string; address: string; mapUrl?: string }) => ({ "@type": "Place", name: v.name, address: v.address, ...(v.mapUrl ? { hasMap: v.mapUrl } : {}) });
+  const sameVenue = w.ceremony.name.trim() === w.reception.name.trim();
   const img = (w.meta.image && !LEGACY_IMAGES.has(w.meta.image) ? w.meta.image : defaultWedding.meta.image) || w.photos.slots.hero.d || w.photos.slots.hero.m;
   return {
     "@context": "https://schema.org",
@@ -55,9 +56,12 @@ export function eventJsonLd(w: Wedding) {
     name: `The Wedding of ${couple}`,
     description: w.meta.description,
     startDate: w.dateISO,
+    ...(w.endISO ? { endDate: w.endISO } : {}),
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    location: [place(w.ceremony), place(w.reception)],
+    location: sameVenue ? place(w.ceremony) : [place(w.ceremony), place(w.reception)],
+    isAccessibleForFree: true,
+    inLanguage: "en",
     image: img ? [abs(img)] : undefined,
     url: abs("/"),
     organizer: { "@type": "Person", name: `${w.groomFull || w.groom} & ${w.brideFull || w.bride}`, url: abs("/") },

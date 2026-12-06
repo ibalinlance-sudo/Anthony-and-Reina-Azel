@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import qrcode from "qrcode-generator";
 import { useWedding, usePhotoSlot } from "./WeddingProvider";
+import Timeline from "./Timeline";
 
 const SLIDE_MS = 5000;
 
@@ -105,6 +106,12 @@ function Venue({ v, i }: { v: VenueInfo; i: number }) {
 
 export default function Venues() {
   const wedding = useWedding();
+  const { ceremony, reception } = wedding;
+  // same place for both: one card, "Ceremony & Reception", with the photos of both (no repeats)
+  const same = !!ceremony.name.trim() && ceremony.name.trim() === reception.name.trim();
+  const venues: VenueInfo[] = same
+    ? [{ ...ceremony, label: `${ceremony.label} & ${reception.label}`, images: [...new Set([...(ceremony.images ?? []), ...(reception.images ?? [])])] }]
+    : [ceremony, reception];
 
   return (
     <section id="details" className="section sec-ivory grain">
@@ -115,8 +122,8 @@ export default function Venues() {
           <div className="rule" />
         </header>
 
-        <div className="venues">
-          {([wedding.ceremony, wedding.reception] as VenueInfo[]).map((v, i) => <Venue key={v.label} v={v} i={i} />)}
+        <div className={`venues ${venues.length === 1 ? "venues-one" : ""}`}>
+          {venues.map((v, i) => <Venue key={v.label} v={v} i={i} />)}
         </div>
 
         {wedding.schedule.length > 0 && (
@@ -124,18 +131,7 @@ export default function Venues() {
             <header className="sec-head reveal">
               <p className="eyebrow">Order of the Day</p>
             </header>
-            <ol className="tl reveal" style={{ ["--n" as string]: wedding.schedule.length }}>
-              {wedding.schedule.map((s, i) => (
-                <li key={s.label + i} style={{ ["--i" as string]: i }}>
-                  <span className="tl-time">{s.time}</span>
-                  <span className="tl-dot" aria-hidden />
-                  <span className="tl-text">
-                    <span className="tl-label">{s.label}</span>
-                    {s.note && <span className="tl-note">{s.note}</span>}
-                  </span>
-                </li>
-              ))}
-            </ol>
+            <Timeline items={wedding.schedule} />
           </div>
         )}
       </div>
