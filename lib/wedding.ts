@@ -14,7 +14,7 @@ export const defaultWedding = {
   monogramImage: "/monogram/monogram-web.png", // transparent PNG, dark shapes (made from monogram.png)
   // the couple's names as lettering (loader, envelope card, hero); "" = typed names instead (made from CoupleName.png, recoloured eucalyptus)
   nameImage: "/monogram/couple-name.webp",
-  hashtag: "", // TODO: the couple's wedding hashtag, if they have one ("" hides it)
+  hashtag: "#ANTHONYthingForREINA", // the couple's wedding hashtag ("" hides it)
 
   // ISO date with Philippine timezone offset (+08:00) — guests arrive at 2:00 PM (ceremony at 2:30 PM, reception at 5:00 PM)
   dateISO: "2027-01-29T14:00:00+08:00",
@@ -23,7 +23,7 @@ export const defaultWedding = {
 
   meta: {
     title: "Anthony & Reina · January 29, 2027 · Wedding Invitation",
-    description: "Together with their families, Anthony M. Ganal & Reina Azel T. Alibuyog joyfully invite you to celebrate their wedding on Friday, January 29, 2027 — ceremony at 2:30 PM at Our Lady of Lourdes Parish Church, Laoag City, and reception at 5:00 PM at Paoay Lake JLP Resort, Paoay, Ilocos Norte. Open your invitation and kindly RSVP.",
+    description: "Together with their families, Anthony M. Ganal & Reina Azel T. Alibuyog joyfully invite you to celebrate their wedding on Friday, January 29, 2027 — ceremony at 2:30 PM at Diocesan Shrine & Parish of Our Lady of Lourdes, Laoag City, and reception at 5:00 PM at Paoay Lake JLP Resort, Paoay, Ilocos Norte. Open your invitation and kindly RSVP.",
     // link preview shown in Messenger, Viber, WhatsApp, iMessage… (1200 × 630 JPEG made from og/LinkPreview.png)
     image: "/og/anthony-reina-preview.jpg",
     imageWidth: 1200, // the real size of the picture above, sent with the preview so apps can lay it out before loading it
@@ -36,7 +36,7 @@ export const defaultWedding = {
   // Ceremony at the church, reception at the resort (components/Venues.tsx shows them as two venues).
   ceremony: {
     label: "Ceremony",
-    name: "Our Lady of Lourdes Parish Church",
+    name: "Diocesan Shrine & Parish of Our Lady of Lourdes",
     address: "Laoag City, Ilocos Norte, Philippines",
     time: "2:30 PM",
     image: "ceremony",
@@ -87,10 +87,10 @@ export const defaultWedding = {
 
   // Order of the day (edit times in the dashboard)
   schedule: [
-    { time: "2:00 PM", label: "Guest Arrival", place: "Our Lady of Lourdes Parish Church, Laoag City", note: "Kindly be seated before the entourage begins" },
-    { time: "2:15 PM", label: "Entourage Call Time", place: "Our Lady of Lourdes Parish Church, Laoag City", note: "Entourage lines up at the church entrance" },
-    { time: "2:30 PM", label: "Wedding Ceremony", place: "Our Lady of Lourdes Parish Church, Laoag City", note: "Holy Mass and the exchange of vows" },
-    { time: "3:30 PM", label: "Family & Entourage Photos", place: "Our Lady of Lourdes Parish Church, Laoag City", icon: "photos" },
+    { time: "2:00 PM", label: "Guest Arrival", place: "Diocesan Shrine & Parish of Our Lady of Lourdes, Laoag City", note: "Kindly be seated before the entourage begins" },
+    { time: "2:15 PM", label: "Entourage Call Time", place: "Diocesan Shrine & Parish of Our Lady of Lourdes, Laoag City", note: "Entourage lines up at the church entrance" },
+    { time: "2:30 PM", label: "Wedding Ceremony", place: "Diocesan Shrine & Parish of Our Lady of Lourdes, Laoag City", note: "Holy Mass and the exchange of vows" },
+    { time: "3:30 PM", label: "Family & Entourage Photos", place: "Diocesan Shrine & Parish of Our Lady of Lourdes, Laoag City", icon: "photos" },
     { time: "4:30 PM", label: "Cocktails & Guest Registration", place: "Paoay Lake JLP Resort, Paoay", note: "Drinks and light bites while we make our way over" },
     { time: "5:00 PM", label: "Grand Entrance", place: "Paoay Lake JLP Resort, Paoay", note: "Welcoming the newlyweds and the entourage", icon: "entrance" },
     { time: "5:30 PM", label: "Dinner Is Served", place: "Paoay Lake JLP Resort, Paoay", icon: "feast" },
@@ -209,16 +209,33 @@ export const defaultWedding = {
     subtitle: "Blush Pink & Sage", // under the title (the motif's name); "" = none
     guideImage: "/images/details/attire.webp", // attire illustration under the banner; "" = none (made from guestAttire.png)
     showGuide: true,
-    kind: "Formal Attire", // heading above the color circles; "" = none
+    kind: "Semi-Formal to Formal Attire", // heading above the color circles; "" = none
     showMotif: true, // the color circles
     intro: "Our palette: Blush Pink, Dusty Rose, Sage Green, Eucalyptus, Champagne and Ivory.", // "" = none
     showGroups: true, // the Attire Guide dropdown (the first one starts open)
     groups: [
       {
-        title: "Attire Guide",
-        gentlemen: "Barong, or a suit in Champagne, Sage Green or Eucalyptus",
-        ladies: "Formal dress in Blush Pink, Dusty Rose, Sage Green, Champagne or Ivory",
+        title: "Guests",
+        gentlemen: "Semi-formal or formal attire in our motif palette",
+        ladies: "Semi-formal or formal attire in our motif palette",
         colors: ["#EBC4C1", "#D9A7A3", "#A8B5A1", "#7E8F7F", "#EAD9C6", "#F7F3EE"],
+        note: "Please no white, as it is reserved for the bride only. Kindly avoid ripped pants, slippers and shorts.",
+        image: "",
+        hidden: false,
+      },
+      {
+        title: "Principal Sponsors",
+        gentlemen: "Barong in Cream or Champagne",
+        ladies: "Formal dress in deeper Champagne or Dusty Mauve",
+        colors: ["#F3E9D2", "#D8BE9C", "#B68A93"],
+        image: "",
+        hidden: false,
+      },
+      {
+        title: "Groomsmen & Bridesmaids",
+        gentlemen: "Groomsmen: long-sleeve Barong with black pants",
+        ladies: "Bridesmaids: dress in Dusty Rose or Blush Pink",
+        colors: ["#D9A7A3", "#EBC4C1", "#F7F3EE", "#1F1F1F"],
         image: "",
         hidden: false,
       },
@@ -368,7 +385,7 @@ export const defaultWedding = {
     ] as string[],
     items: [
       { title: "Arrival", text: "Please arrive at least 30 minutes early so you can find your seat and settle in before the ceremony begins. Thank you for being on time." },
-      { title: "Dress Code", text: "Kindly dress in our wedding palette — you’ll find the details in the Dress Code section above." },
+      { title: "Dress Code", text: "Kindly dress in semi-formal or formal attire in our wedding palette — you’ll find the details in the Dress Code section above. Please no white, as it is reserved for the bride, and no ripped pants, slippers or shorts." },
       { title: "Unplugged Ceremony", text: "Please keep your phones on silent and enjoy the moment with us. Our photographers will capture everything — kindly don’t step into the aisle or use flash." },
       { title: "Seating", text: "Our seats are limited and reserved for the guests named on your invitation. We kindly ask that you don’t bring additional guests." },
       { title: "Stay for the Celebration", text: "We’d love for you to stay until the newlyweds’ grand exit — the best moments are still to come." },
@@ -492,6 +509,10 @@ export const defaultWedding = {
       "/images/g1-m.webp", "/images/g2-d.webp", "/images/g3-m.webp", "/images/g4-d.webp",
       "/images/g5-m.webp", "/images/g6-d.webp", "/images/g7-m.webp", "/images/g8-d.webp",
       "/images/g9-m.webp", "/images/g10-d.webp", "/images/g11-m.webp", "/images/g12-d.webp",
+      // sunsets by the sea and indoor moments
+      "/images/portrait/couples%20(16).webp", "/images/landscape/couples%20(16).webp", "/images/landscape/couples%20(13).webp",
+      "/images/portrait/couples%20(14).webp", "/images/portrait/couples%20(15).webp", "/images/landscape/couples%20(17).webp",
+      "/images/landscape/couples%20(11).webp", "/images/portrait/couples%20(8).webp", "/images/landscape/couples%20(12).webp",
     ] as string[],
     // hero background slideshow (crossfades in a loop); phone = portrait, computer = landscape.
     // Photos used in Save the Date are skipped automatically (components/Hero.tsx).

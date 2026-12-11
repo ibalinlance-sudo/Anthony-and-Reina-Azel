@@ -82,7 +82,9 @@ function Single({ col }: { col: Col }) {
   );
 }
 
-const BEARER_ORDER = ["Bible Bearer", "Ring Bearer", "Coin Bearer", "Banner Bearer"];
+// Banner Bearer is left out: the banner is the last to march, so it is shown after the Flower Girls
+const BEARER_ORDER = ["Bible Bearer", "Ring Bearer", "Coin Bearer"];
+const LAST_TO_MARCH = "Banner Bearer";
 
 export default function Entourage() {
   const wedding = useWedding();
@@ -92,8 +94,9 @@ export default function Entourage() {
   const names = (k: GroupKey) => g[k].map((m) => m.invite.name);
 
   // bearers: Bible, Ring, Coin first (in that order), then any other bearer title
-  const bearerTitles = [...new Set([...BEARER_ORDER, ...g.bearers.map((m) => m.sub ?? "Bearer")])];
+  const bearerTitles = [...new Set([...BEARER_ORDER, ...g.bearers.map((m) => m.sub ?? "Bearer")])].filter((t) => t !== LAST_TO_MARCH);
   const bearers: Col[] = bearerTitles.map((t) => ({ title: t, names: g.bearers.filter((m) => (m.sub ?? "Bearer") === t).map((m) => m.invite.name) }));
+  const banner = g.bearers.filter((m) => m.sub === LAST_TO_MARCH).map((m) => m.invite.name);
   const extra = customGroups(g.custom, wedding.customRoles).map((c) => ({ title: c.label, names: c.members.map((m) => m.invite.name) }));
   const chunks = <T,>(a: T[], n: number) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
 
@@ -123,6 +126,7 @@ export default function Entourage() {
           {chunks(bearers.filter((b) => b.names.length), 3).map((row, i) => <Trio key={`b${i}`} cols={row} />)}
           {g.flowerGirls.length > 0 && <Single col={{ title: "Flower Girls", names: names("flowerGirls") }} />}
           {chunks(extra, 3).map((row, i) => <Trio key={`x${i}`} cols={row} />)}
+          {banner.length > 0 && <Single col={{ title: LAST_TO_MARCH, names: banner }} />}
         </div>
       </div>
     </section>
